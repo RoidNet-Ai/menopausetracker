@@ -1,0 +1,30 @@
+# menopausetracker
+
+Menopause and perimenopause symptom tracker with the NICE guidance explained, HRT basics, and a symptom record for the doctor.
+
+- Package: `com.roidnet.menopausetracker`
+- Name: Menopause Symptom Tracker / سجل أعراض سن اليأس
+- Content: 30 guide entries in English and Arabic, 5 sections, 0 programme weeks, 5 log fields.
+- Languages: English and Arabic, full RTL, Latin digits.
+- Storage: on device only (shared_preferences). No account, no network calls, no analytics, no ads.
+
+## Checks
+
+```
+flutter pub get
+flutter analyze
+flutter test
+```
+
+`test/owner_rules_guard_test.dart` is the fleet guard. `test/content_test.dart` fails when a section or entry is thin, when Arabic is missing, or when the sources and disclaimer are not there.
+
+## Sources
+
+- NICE NG23: Menopause, identification and management: https://www.nice.org.uk/guidance/ng23
+- NHS: Menopause: https://www.nhs.uk/conditions/menopause/
+- NHS: HRT: https://www.nhs.uk/conditions/hormone-replacement-therapy-hrt/
+- NHS: Osteoporosis: https://www.nhs.uk/conditions/osteoporosis/
+
+## Status
+
+Built, analysed and tested locally. Not uploaded to Google Play or the App Store, not signed with his keys, not published. Store copy is in `docs/store-copy.md`.
