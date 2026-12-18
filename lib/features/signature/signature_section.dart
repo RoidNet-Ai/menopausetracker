@@ -15,7 +15,7 @@ class SignatureSection extends StatelessWidget {
     final lang = state.lang;
     final today = DateTime.now();
     final counts = <String, int>{};
-    for (final entry in state.entries) {
+    for (final entry in state.displayEntries) {
       final key = '${entry.date.year}-${entry.date.month}-${entry.date.day}';
       counts[key] = (counts[key] ?? 0) + ((entry.values['flushes'] as num?)?.toInt() ?? 0);
     }
