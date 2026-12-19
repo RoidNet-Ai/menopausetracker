@@ -9,7 +9,7 @@ const _genericKeys = {
   'guide', 'settings', 'about', 'sources', 'disclaimer', 'start_here',
   'your_progress', 'example_title', 'example_body', 'example_clear', 'week_n',
   'day_n', 'mark_done', 'done', 'not_started', 'add_entry', 'save', 'cancel',
-  'delete', 'history', 'no_entries', 'stats', 'share_report', 'reset',
+  'delete', 'deleted', 'undo', 'history', 'no_entries', 'stats', 'share_report', 'reset',
   'reset_confirm', 'reset_done', 'offline_note', 'open_source', 'entries',
   'completed', 'read_more', 'read_less', 'search', 'nothing_found', 'step',
   'notes', 'optional', 'required', 'saved', 'red_flags', 'quick_actions',

@@ -57,8 +57,17 @@ List<DayTrend> lastTrends(
         final value = (entry.values[side] as num?)?.toDouble();
         if (value != null) sides.putIfAbsent(side, () => []).add(value);
       }
-      final tag = ((entry.values[tagKey] as String?) ?? '').trim();
-      if (tag.isNotEmpty && !tags.contains(tag)) tags.add(tag);
+      // Both free-text boxes are read. The trigger field and the notes box
+      // look equally like a place to write what set a day off, and a person
+      // who used the notes box got an empty ranking and concluded the app did
+      // not work. One line can name more than one trigger, so they split.
+      for (final source in [entry.values[tagKey], entry.note]) {
+        final raw = (source as String?) ?? '';
+        for (final part in raw.split(RegExp(r'[,;،؛]'))) {
+          final tag = part.trim();
+          if (tag.isNotEmpty && !tags.contains(tag)) tags.add(tag);
+        }
+      }
     }
     out.add(DayTrend(
       day: day,

@@ -68,7 +68,13 @@ class ReportPage extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              item.label(lang),
+                              // The card is a four-week average, a four-week
+                              // worst day and a count of days logged, so
+                              // "Hot flushes today" was the one untrue word on
+                              // the screen - and the first one read. The
+                              // heading is its own string, not the log form's
+                              // label with a word edited out of it.
+                              item.cardLabel(lang),
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),

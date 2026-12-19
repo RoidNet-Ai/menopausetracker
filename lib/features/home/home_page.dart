@@ -28,7 +28,14 @@ class HomePage extends StatelessWidget {
     final total = spec.stepCount;
     return Scaffold(
       appBar: AppBar(
-        title: Text(spec.name(lang)),
+        // "Menopause Symptom Trac..." was the app bar on a 390 dp phone. The
+        // name is the app's identity on the first screen, so it is sized to
+        // fit rather than truncated.
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(spec.name(lang)),
+        ),
         actions: [
           IconButton(
             onPressed: () => Navigator.of(context).push(
@@ -364,7 +371,9 @@ class _WeekCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${lang == 'ar' ? 'الأسبوع' : 'Week'} ${lat(weekIndex + 1)} · ${week.title(lang)}',
+                    // The title already names the week: "Week 7: mood and
+                    // worry". Prefixing it printed the week twice.
+                    week.title(lang),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),

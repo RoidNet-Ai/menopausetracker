@@ -16,6 +16,8 @@ class SymptomSummary {
     required this.key,
     required this.labelEn,
     required this.labelAr,
+    this.cardLabelEn = '',
+    this.cardLabelAr = '',
     required this.daysLogged,
     required this.average,
     required this.worst,
@@ -26,6 +28,11 @@ class SymptomSummary {
   final String key;
   final String labelEn;
   final String labelAr;
+
+  /// The heading for a card of averages, when the day's label would promise
+  /// the wrong thing. Empty means the day's label.
+  final String cardLabelEn;
+  final String cardLabelAr;
 
   /// How many days in the window carry a value for this symptom.
   final int daysLogged;
@@ -43,6 +50,12 @@ class SymptomSummary {
   final double? previous;
 
   String label(String lang) => lang == 'ar' ? labelAr : labelEn;
+
+  String cardLabel(String lang) {
+    final text = lang == 'ar' ? cardLabelAr : cardLabelEn;
+    return text.isEmpty ? label(lang) : text;
+  }
+
 
   /// Which way the symptom moved, when there is enough on both sides to say.
   /// Null means "not enough logged", which the screen states rather than
@@ -84,6 +97,8 @@ List<SymptomSummary> summariseSymptoms(
       out.add(SymptomSummary(
         key: field.key,
         labelEn: field.labelEn,
+        cardLabelEn: field.cardLabelEn,
+        cardLabelAr: field.cardLabelAr,
         labelAr: field.labelAr,
         daysLogged: 0,
         average: null,
@@ -108,6 +123,8 @@ List<SymptomSummary> summariseSymptoms(
       key: field.key,
       labelEn: field.labelEn,
       labelAr: field.labelAr,
+      cardLabelEn: field.cardLabelEn,
+      cardLabelAr: field.cardLabelAr,
       daysLogged: byDay.length,
       average: _mean(values),
       worst: values.reduce((a, b) => a > b ? a : b),
@@ -140,8 +157,8 @@ List<String> visitSummaryLines({
   final lines = <String>[];
   lines.add('${spec.name(lang)} - ${spec.reportTitle(lang)}');
   lines.add(ar
-      ? 'آخر $days يوماً حتى ${latDate(now)}'
-      : 'The last $days days, to ${latDate(now)}');
+      ? 'آخر $days يوماً حتى ${readableDate(now, lang)}'
+      : 'The last $days days, to ${readableDate(now, lang)}');
   final logged = entries.where((entry) {
     final day = DateTime(entry.date.year, entry.date.month, entry.date.day);
     return !day.isBefore(DateTime(now.year, now.month, now.day)

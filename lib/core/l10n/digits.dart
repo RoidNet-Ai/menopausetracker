@@ -13,8 +13,31 @@ String lat(Object value) {
   return buffer.toString();
 }
 
-String latDate(DateTime date) =>
-    '${lat(date.year)}-${lat(date.month.toString().padLeft(2, '0'))}-${lat(date.day.toString().padLeft(2, '0'))}';
+const _monthsEn = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const _monthsShortEn = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+const _monthsAr = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
+/// "18 December 2026" / "18 ديسمبر 2026". One date format for the whole app:
+/// the log printed ISO and the trend table printed 20/12, in the same app.
+String readableDate(DateTime date, String lang) =>
+    '${lat(date.day)} ${_months(lang)[date.month - 1]} ${lat(date.year)}';
+
+/// The same date short enough for a table column: "18 Dec" / "18 ديسمبر".
+String shortDate(DateTime date, String lang) =>
+    '${lat(date.day)} ${(lang == 'ar' ? _monthsAr : _monthsShortEn)[date.month - 1]}';
+
+List<String> _months(String lang) => lang == 'ar' ? _monthsAr : _monthsEn;
 
 /// A percentage as one left-to-right run. In a right-to-left line "2%" is
 /// reordered so the sign lands on the wrong side of the number; the isolate

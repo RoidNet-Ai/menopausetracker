@@ -75,6 +75,7 @@ class Choice {
   final String value;
   final String labelEn;
   final String labelAr;
+
   String label(String lang) => lang == 'ar' ? labelAr : labelEn;
 }
 
@@ -87,10 +88,24 @@ class LogField {
     this.choices = const [],
     this.min = 1,
     this.max = 10,
+    this.cardLabelEn = '',
+    this.cardLabelAr = '',
   });
   final String key;
   final String labelEn;
   final String labelAr;
+
+  /// The label for a card of averages over weeks, when the day's own label
+  /// would promise the wrong thing: "Hot flushes today" over a four-week
+  /// average is untrue. Empty means the day's label is used as it is.
+  final String cardLabelEn;
+  final String cardLabelAr;
+
+  String cardLabel(String lang) {
+    final text = lang == 'ar' ? cardLabelAr : cardLabelEn;
+    return text.isEmpty ? (lang == 'ar' ? labelAr : labelEn) : text;
+  }
+
   final FieldKind kind;
   final List<Choice> choices;
   final int min;

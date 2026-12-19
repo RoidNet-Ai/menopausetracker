@@ -44,7 +44,6 @@ class ProgramPage extends StatelessWidget {
             ),
           ),
           for (var w = 0; w < spec.weeks.length; w++) ...[
-            SectionLabel('${t('week_n', lang)} ${lat(w + 1)}'),
             Card(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
@@ -54,7 +53,7 @@ class ProgramPage extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                       child: Text(spec.weeks[w].title(lang),
-                          style: Theme.of(context).textTheme.titleSmall),
+                          style: Theme.of(context).textTheme.titleMedium),
                     ),
                     for (var s = 0; s < spec.weeks[w].steps.length; s++)
                       CheckboxListTile(

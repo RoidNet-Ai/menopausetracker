@@ -767,6 +767,8 @@ const AppSpec spec = AppSpec(
       key: 'flushes',
       labelEn: 'Hot flushes today',
       labelAr: 'الهبات اليوم',
+      cardLabelEn: 'Hot flushes per day',
+      cardLabelAr: 'الهبات في اليوم',
       kind: FieldKind.number,
       min: 0,
       max: 40,

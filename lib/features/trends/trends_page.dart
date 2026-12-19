@@ -202,7 +202,7 @@ class TrendsPage extends StatelessWidget {
                   SizedBox(
                     width: 56,
                     child: Text(
-                      '${lat(day.day.day.toString().padLeft(2, '0'))}/${lat(day.day.month.toString().padLeft(2, '0'))}',
+                      shortDate(day.day, lang),
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -343,7 +343,17 @@ class _KeyDot extends StatelessWidget {
       children: [
         Icon(Icons.circle, size: 9, color: colour),
         const SizedBox(width: 4),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        // Two points larger than bodySmall. At the smaller size the three
+        // dots on the ث of "أثقل" merge into one stroke and the word reads as
+        // a different word on a rendered frame - the string is right and the
+        // rendering is not.
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize:
+                    (Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) + 2,
+              ),
+        ),
       ],
     );
   }

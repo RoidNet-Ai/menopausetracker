@@ -34,6 +34,8 @@ const Map<String, Map<String, String>> uiStrings = {
   'save': {'en': 'Save', 'ar': 'حفظ'},
   'cancel': {'en': 'Cancel', 'ar': 'إلغاء'},
   'delete': {'en': 'Delete', 'ar': 'حذف'},
+  'deleted': {'en': 'Entry deleted.', 'ar': 'حُذف السجل.'},
+  'undo': {'en': 'Undo', 'ar': 'تراجع'},
   'history': {'en': 'History', 'ar': 'السجل'},
   'no_entries': {'en': 'Nothing recorded yet.', 'ar': 'لا توجد تسجيلات بعد.'},
   'stats': {'en': 'Summary', 'ar': 'الملخص'},
