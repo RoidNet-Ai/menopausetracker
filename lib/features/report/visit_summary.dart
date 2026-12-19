@@ -175,9 +175,12 @@ List<String> visitSummaryLines({
       SymptomTrend.steady => ar ? 'مستقر' : 'steady',
       null => ar ? 'لا يكفي للمقارنة' : 'not enough to compare',
     };
+    // The copied summary is the same four-week average the card shows, so it
+    // takes the same heading: the day's label says "today" over 28 days.
+    final heading = item.cardLabel(lang);
     lines.add(ar
-        ? '${item.labelAr}: متوسط ${_oneDecimal(item.average!)} · أسوأ يوم ${_oneDecimal(item.worst!)} · ${lat(item.daysLogged)} يوماً · $trend'
-        : '${item.labelEn}: average ${_oneDecimal(item.average!)} · worst day ${_oneDecimal(item.worst!)} · ${lat(item.daysLogged)} days · $trend');
+        ? '$heading: متوسط ${_oneDecimal(item.average!)} · أسوأ يوم ${_oneDecimal(item.worst!)} · ${lat(item.daysLogged)} يوماً · $trend'
+        : '$heading: average ${_oneDecimal(item.average!)} · worst day ${_oneDecimal(item.worst!)} · ${lat(item.daysLogged)} days · $trend');
   }
   if (lines.last == '') {
     lines.add(ar ? 'لا توجد أرقام مسجلة بعد.' : 'No numbers logged yet.');
