@@ -63,7 +63,7 @@ const AppSpec spec = AppSpec(
         ),
         Item(
           titleEn: 'Write the timeline',
-          titleAr: 'اكتب الخط الزمني',
+          titleAr: 'اكتبي الخط الزمني',
           bodyEn: 'When the periods changed, when each symptom started, what makes it worse. A timeline turns a vague complaint into a diagnosis.',
           bodyAr: 'متى تغيرت الدورات ومتى بدأ كل عرض وما يزيده. الخط الزمني يحول شكوى غامضة إلى تشخيص.',
           source: Source('NICE NG23: assessment', 'https://www.nice.org.uk/guidance/ng23'),
