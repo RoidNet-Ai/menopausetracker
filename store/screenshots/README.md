@@ -5,7 +5,7 @@ Every frame here is the app's own widget tree at phone size, captured by
 inside a frame with a caption. Nothing is drawn into the image: if a capture is
 missing the build stops and names the file.
 
-The captures come from **main `20a7caf`** (`menopausetracker: the diary becomes
+The captures come from **main `2a50e03`** (`menopausetracker: the diary becomes
 the numbers a clinician asks for, and the questions worth asking`). If main
 moves, the captures are stale and the frames have to be shot again; the sha is
 in `set_config.py` under `APP["captures_commit"]` and printed by `render.py`.
@@ -71,15 +71,15 @@ cd store/screenshots/tools && python3 render.py --out "$PWD/.."
 |---|---------|----------------------|
 | 01 | `home` | The month of flushes in one calendar, and the red-flag card that tells you when to stop reading and get help. |
 | 02 | `trends` | The fortnight as bars, then the notes ranked by how much worse the days they were written on were. |
-| 03 | `report` | The four numbers a clinician asks for, each with its trend, over four weeks. |
-| 04 | `program` | Eight weeks of the plan, three changes at a time, with the progress line. |
+| 03 | `log` | Every day as it was written down, with the note that explains the numbers, and nothing deleted by accident: Delete sits behind the row menu. |
+| 04 | `report` | The four numbers a clinician asks for, each with its trend, over four weeks. |
 | 05 | `guide` | The questions worth asking, and what helps each symptom. |
 
-Held, not shipped: `01 home` and `04 program`. Both print the week twice - the
-home card reads "Week 7 · Week 7: mood and worry" and the programme card has a
-"Week 1" section label over a "Week 1: measure before you change" title. It is
-the same one-line fix the sibling rehab app needed, and the frames wait for it
-rather than photograph it.
+`program` is out of the set for now. On `2a50e03` the week section labels were
+removed, and they were carrying the spacing between the week cards: the cards
+now sit a few pixels apart and there is no blank band anywhere in the capture to
+end a frame in. The app owner has it as a regression from the label fix, and the
+frame comes back when the separation does.
 
 Play carries two frames, `report` and `guide`, in both languages. Play takes a
 minimum of two, and the trend screen does not fit the 9:16 card: its ranking
@@ -87,8 +87,7 @@ cards need more height than the card has, and the only fits either stop on the
 "What you noted on your worse days" heading with nothing under it or drop below
 the card floor.
 
-Skipped on purpose: the log (every row prints an ISO date and a Delete button),
-the settings screen, and the empty start-date prompt.
+Skipped on purpose: the settings screen and the empty start-date prompt.
 
 ## Files
 

@@ -2,7 +2,7 @@
 """The Menopause Symptom Tracker store set, frame by frame.
 
 Every frame is a real capture from store/captures, written by the app's own
-widget test (test/store_shots_test.dart) on main 20a7caf. Nothing here draws an
+widget test (test/store_shots_test.dart) on main 2a50e03. Nothing here draws an
 app screen: if a capture is missing the frame cannot be built.
 
 `offset` moves the capture up inside the card, in capture pixels (the captures
@@ -21,25 +21,33 @@ APP = {
     "palette": dict(primary="#8A5A44", paper="#F7F8FA", accent="#A8452F", ink="#1F1B19"),
     "motif": "chart",
     "captures_dir": "store/captures",
-    "captures_commit": "20a7caf",
+    "captures_commit": "2a50e03",
 }
 
 # capture, offset (en, ar), caption en, caption ar, card height (en, ar)
 APPLE = [
-    # The app bar is cropped: its English title truncates to "Menopause Symptom
-    # Trac..." in the app, so the frame starts below it and the tagline is the
-    # first thing in the card.
+    # The app bar is cropped: the frame prints the app's name itself, and the
+    # tagline is the first thing worth reading in the card.
     ("home", (180, 180), "The month at a glance, and when to get help",
                          "الشهر في لمحة، ومتى تطلب المساعدة", (1425, 1420)),
     ("trends", (190, 190), "The fortnight in bars, and what set the flushes off",
                            "الأسبوعان في أعمدة، وما أشعل الهبات", (1890, 1795)),
+    # The log is cropped below the blank form: the form is a form, the history
+    # is what the app is for.
+    ("log", (290, 190), "Every day you logged, in the words you wrote it in",
+                        "كل يوم سجّلته، بالكلمات التي كتبتها", (2039, 2133)),
     ("report", (190, 190), "The numbers a clinician asks for",
                            "الأرقام التي يسألها الطبيب", (1445, 1420)),
-    ("program", (180, 180), "Eight weeks, three changes at a time",
-                            "ثمانية أسابيع، ثلاثة تغييرات في كل مرة", (1930, 1920)),
     ("guide", (175, 175), "The questions worth asking, answered",
                           "الأسئلة التي تستحق أن تُطرح، مع أجوبتها", (2054, 2082)),
 ]
+
+# `program` is not in the set. On 2a50e03 the week section labels are gone and
+# they were carrying the spacing between the week cards, so the cards now sit a
+# few pixels apart with no blank band anywhere to end a frame in. The app owner
+# has it as a regression from the label fix; the frame comes back when the
+# separation does.
+
 
 # The Play canvas is smaller, so the card is shorter and the same offsets do not
 # land between cards. Each Play frame carries its own offset and height, fitted
