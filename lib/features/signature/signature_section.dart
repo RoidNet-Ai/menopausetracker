@@ -31,11 +31,6 @@ class SignatureSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          lang == 'ar' ? 'تقويم الهبات، ثلاثون يوماً' : 'Flush calendar, thirty days',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 10),
         Wrap(
           spacing: 4,
           runSpacing: 4,
