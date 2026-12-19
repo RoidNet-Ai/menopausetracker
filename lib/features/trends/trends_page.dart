@@ -90,27 +90,22 @@ class TrendsPage extends StatelessWidget {
           const SizedBox(height: 6),
           // A colour that means something and is not explained is worse than
           // no colour, so the key is part of the chart, not a tooltip.
-          Row(
+          // A Wrap, not a Row: at 320 dp the three labels plus the sentence
+          // did not fit on one line, and a legend that overflows is worse than
+          // no legend. Wrapped, it reads as one block at any width.
+          Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(Icons.circle, size: 9, color: scheme.primary),
-              const SizedBox(width: 4),
-              Text(ar ? 'أخفّ' : 'lighter', style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(width: 8),
-              Icon(Icons.circle, size: 9, color: scheme.tertiary),
-              const SizedBox(width: 4),
-              Text(ar ? 'أوسط' : 'middle', style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(width: 8),
-              Icon(Icons.circle, size: 9, color: scheme.error),
-              const SizedBox(width: 4),
-              Text(ar ? 'أثقل' : 'heavier', style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  ar
-                      ? 'مقارنةً بأثقل يوم لك في هذه الأسبوعين'
-                      : 'against your own heaviest day in this fortnight',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+              _KeyDot(colour: scheme.primary, label: ar ? 'أخفّ' : 'lighter'),
+              _KeyDot(colour: scheme.tertiary, label: ar ? 'أوسط' : 'middle'),
+              _KeyDot(colour: scheme.error, label: ar ? 'أثقل' : 'heavier'),
+              Text(
+                ar
+                    ? 'مقارنةً بأثقل يوم لك في هذه الأسبوعين'
+                    : 'against your own heaviest day in this fortnight',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),
@@ -331,4 +326,25 @@ String trimNumber(double value) {
   return rounded == rounded.roundToDouble()
       ? rounded.toStringAsFixed(0)
       : rounded.toStringAsFixed(1);
+}
+
+
+/// One entry in the chart key: a dot and its word.
+class _KeyDot extends StatelessWidget {
+  const _KeyDot({required this.colour, required this.label});
+
+  final Color colour;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.circle, size: 9, color: colour),
+        const SizedBox(width: 4),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
 }

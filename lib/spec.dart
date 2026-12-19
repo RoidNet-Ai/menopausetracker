@@ -3,9 +3,14 @@ import 'package:material_ui/material_ui.dart';
 enum FieldKind { scale, number, text, choice }
 
 class Source {
-  const Source(this.label, this.url);
+  const Source(this.label, this.url, {this.labelAr = ''});
   final String label;
   final String url;
+
+  /// The body's name in Arabic, when it has one people recognise. Empty means
+  /// the Arabic screens name the body from its domain instead of printing an
+  /// English sentence in the middle of an Arabic page.
+  final String labelAr;
 }
 
 class Item {

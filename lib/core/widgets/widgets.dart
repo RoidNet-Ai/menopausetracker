@@ -2,6 +2,37 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../spec.dart';
 
+/// What to call a source on screen. In Arabic an English source title would be
+/// a sentence in another language in the middle of the page, so the Arabic
+/// screens name the body in Arabic, by domain when the source itself carries no
+/// Arabic name. The link stays checkable either way.
+String sourceLabel(Source source, String lang) {
+  if (lang != 'ar') return source.label;
+  if (source.labelAr.isNotEmpty) return source.labelAr;
+  final host = (Uri.tryParse(source.url)?.host ?? '').toLowerCase();
+  const bodies = <String, String>{
+    'nhs.uk': 'هيئة الصحة البريطانية',
+    'nhs.wales': 'هيئة الصحة البريطانية في ويلز',
+    'nice.org.uk': 'المعهد الوطني للصحة والرعاية',
+    'gov.uk': 'موقع الحكومة البريطانية',
+    'monashfodmap.com': 'جامعة موناش: برنامج فودماب',
+    'fda.gov': 'إدارة الغذاء والدواء الأمريكية',
+    'who.int': 'منظمة الصحة العالمية',
+    'mhra.gov.uk': 'وكالة تنظيم الأدوية البريطانية',
+    'yellowcard.mhra.gov.uk': 'وكالة تنظيم الأدوية البريطانية',
+    'cdc.gov': 'مراكز السيطرة على الأمراض الأمريكية',
+    'diabetes.org.uk': 'منظمة السكري البريطانية',
+    'versusarthritis.org': 'منظمة التهاب المفاصل البريطانية',
+    'bda.uk.com': 'رابطة أخصائيي التغذية البريطانية',
+    'kentcht.nhs.uk': 'خدمة الصحة البريطانية في كينت',
+    'gloshospitals.nhs.uk': 'مستشفيات غلوسترشير: هيئة الصحة البريطانية',
+  };
+  for (final entry in bodies.entries) {
+    if (host == entry.key || host.endsWith('.${entry.key}')) return entry.value;
+  }
+  return host.isEmpty ? 'مصدر رسمي' : 'مصدر رسمي · $host';
+}
+
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key});
   final String text;
@@ -120,7 +151,7 @@ class _ItemCardState extends State<ItemCard> {
                 if (item.source != null) ...[
                   const SizedBox(height: 10),
                   Text(
-                    '${item.source!.label}: ${item.source!.url}',
+                    sourceLabel(item.source!, widget.lang),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
