@@ -154,9 +154,9 @@ const AppSpec spec = AppSpec(
       items: [
         Item(
           titleEn: 'Oestrogen plus a progestogen if you have a womb',
-          titleAr: 'إستروجين مع بروجستين إن كان الرحم موجوداً',
+          titleAr: 'إستروجين مع بروجستوجين إن كان الرحم موجوداً',
           bodyEn: 'Oestrogen alone is for women after hysterectomy. A progestogen protects the womb lining and is not optional.',
-          bodyAr: 'الإستروجين وحده لمن أُزيل رحمها. البروجستين يحمي بطانة الرحم وليس اختيارياً.',
+          bodyAr: 'الإستروجين وحده لمن أُزيل رحمها. البروجستوجين يحمي بطانة الرحم وليس اختيارياً.',
           source: Source('NICE NG23: HRT regimens', 'https://www.nice.org.uk/guidance/ng23'),
         ),
         Item(
@@ -827,7 +827,7 @@ const AppSpec spec = AppSpec(
       titleEn: 'A new breast lump or skin change',
       titleAr: 'كتلة جديدة في الثدي أو تغير في الجلد',
       bodyEn: 'Get it examined, whatever your age and whatever you are taking.',
-      bodyAr: 'افحصيه أيّاً كان عمرك وأيّاً كان ما تتناولينه.',
+      bodyAr: 'اطلب فحصه أيّاً كان عمرك وأيّاً كان ما تتناولينه.',
     ),
   ],
   sources: [
