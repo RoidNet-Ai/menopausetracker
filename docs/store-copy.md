@@ -20,7 +20,7 @@ The HRT section is plain and specific: oestrogen with a progestogen if you have 
 
 Log flushes, sleep, mood and joint pain. The summary is one page for the appointment, and it changes the conversation from opinion to evidence.
 
-Works offline. No account, no cloud, no analytics, no ads. English and Arabic with full right-to-left layout.
+Works offline. No account and no cloud: your entries stay on the phone. The free version shows one non-personalised banner ad, and Pro removes it. English and Arabic with full right-to-left layout.
 
 This app records symptoms and explains published guidance. It is not a medical device and it does not prescribe.
 
@@ -42,7 +42,7 @@ Full description:
 
 سجلي الهبات والنوم والمزاج وألم المفاصل. والملخص صفحة واحدة للموعد ويحوّل الحوار من رأي إلى دليل.
 
-يعمل دون إنترنت. لا حساب ولا سحابة ولا تحليلات ولا إعلانات. بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
+يعمل دون إنترنت. لا حساب ولا سحابة: تسجيلاتك تبقى على الهاتف. النسخة المجانية تعرض إعلاناً واحداً غير مخصص، وبرو تزيله. بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
 
 يسجّل هذا التطبيق الأعراض ويشرح إرشادات منشورة وليس جهازاً طبياً ولا يوصف دواءً.
 
@@ -59,4 +59,4 @@ Full description:
 
 ## Store declarations
 
-Health declaration: symptom record and published guidance, no diagnosis, no prescribing. Data safety: all data on device. Ads: none. Privacy policy required before upload.
+Health declaration: symptom record and published guidance, no diagnosis, no prescribing. Data safety: all data on device. Ads: one non-personalised banner, no tracking and no ATT prompt; one lifetime in-app purchase (Pro) removes it and adds the appointment sheet. Privacy policy required before upload.
