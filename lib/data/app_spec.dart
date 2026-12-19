@@ -667,7 +667,7 @@ const AppSpec spec = AppSpec(
   weeks: [
     Week(
       titleEn: 'Week 1: measure before you change',
-      titleAr: 'الأسبوع 1: قيسي قبل أن تغيّري',
+      titleAr: 'الأسبوع الأول: قيسي قبل أن تغيّري',
       steps: [
         PlanStep('Log every flush for seven days', 'سجلي كل هبة سبعة أيام'),
         PlanStep('Note what you ate and drank before the worst three', 'دوّني ما أكلتِه وشربتِه قبل أسوأ ثلاث'),
@@ -676,7 +676,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 2: cool the body',
-      titleAr: 'الأسبوع 2: برّدي الجسم',
+      titleAr: 'الأسبوع الثاني: برّدي الجسم',
       steps: [
         PlanStep('Bedroom to 18 C, one light layer on the bed', 'غرفة النوم 18 درجة وطبقة خفيفة على السرير'),
         PlanStep('Caffeine before noon only, for seven days', 'الكافيين قبل الظهر فقط سبعة أيام'),
@@ -685,7 +685,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 3: rebuild the night',
-      titleAr: 'الأسبوع 3: أعيدي بناء الليل',
+      titleAr: 'الأسبوع الثالث: أعيدي بناء الليل',
       steps: [
         PlanStep('Same wake time every day, including the weekend', 'وقت استيقاظ واحد كل يوم بما فيه نهاية الأسبوع'),
         PlanStep('No screens for the last thirty minutes', 'لا شاشات في الثلاثين دقيقة الأخيرة'),
@@ -694,7 +694,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 4: the flush and the thought',
-      titleAr: 'الأسبوع 4: الهبّة والفكرة',
+      titleAr: 'الأسبوع الرابع: الهبّة والفكرة',
       steps: [
         PlanStep('When a flush starts, write the thought that came with it', 'حين تبدأ الهبّة اكتبي الفكرة التي جاءت معها'),
         PlanStep('Rate how bad you expected it to be, and how bad it was', 'قيّمي ما توقعته وما حدث فعلاً'),
@@ -703,7 +703,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 5: load the bones',
-      titleAr: 'الأسبوع 5: حمّلي العظام',
+      titleAr: 'الأسبوع الخامس: حمّلي العظام',
       steps: [
         PlanStep('Two strength sessions this week', 'جلستان للقوة هذا الأسبوع'),
         PlanStep('A twenty-minute walk on the other days', 'مشي عشرين دقيقة في الأيام الأخرى'),
@@ -712,7 +712,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 6: say it once',
-      titleAr: 'الأسبوع 6: قوليها مرة',
+      titleAr: 'الأسبوع السادس: قوليها مرة',
       steps: [
         PlanStep('Tell one person at work or at home what is happening', 'أخبري شخصاً واحداً في العمل أو البيت بما يحدث'),
         PlanStep('Ask for the one change that would help most', 'اطلبي التغيير الواحد الأكثر فائدة'),
@@ -721,7 +721,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 7: mood and worry',
-      titleAr: 'الأسبوع 7: المزاج والقلق',
+      titleAr: 'الأسبوع السابع: المزاج والقلق',
       steps: [
         PlanStep('Fifteen minutes of scheduled worry, then close the notebook', 'خمس عشرة دقيقة قلق مجدول ثم أغلقي الدفتر'),
         PlanStep('Note one thing that went normally this week', 'سجلي شيئاً واحداً مرّ طبيعياً هذا الأسبوع'),
@@ -730,7 +730,7 @@ const AppSpec spec = AppSpec(
     ),
     Week(
       titleEn: 'Week 8: read the month and decide',
-      titleAr: 'الأسبوع 8: اقرئي الشهر وقرري',
+      titleAr: 'الأسبوع الثامن: اقرئي الشهر وقرري',
       steps: [
         PlanStep('Read the four weeks of flushes against the changes you made', 'اقرئي أربعة أسابيع من الهبّات مقابل التغييرات'),
         PlanStep('Keep the two habits that showed a difference, drop the rest', 'أبقي العادتين اللتين أحدثتا فرقاً واتركي الباقي'),
