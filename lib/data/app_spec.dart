@@ -393,7 +393,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Check blood pressure once a year',
           titleAr: 'قيسي الضغط مرة في السنة',
           bodyEn: 'Blood pressure often rises quietly in these years. A home monitor costs little and a reading above 135/85 at home is the number to take to the GP.',
-          bodyAr: 'غالباً يرتفع الضغط بهدوء في هذه السنوات. جهاز منزلي رخيص وقراءة فوق 135/85 في البيت رقم يستحق زيارة الطبيب.',
+          bodyAr: 'غالباً يرتفع الضغط بهدوء في هذه السنوات. جهاز منزلي رخيص وقراءة فوق 135 على 85 في البيت رقم يستحق زيارة الطبيب.',
           source: Source('NICE NG136: hypertension', 'https://www.nice.org.uk/guidance/ng136'),
         ),
         Item(
