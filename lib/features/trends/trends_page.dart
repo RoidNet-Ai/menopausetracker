@@ -212,9 +212,15 @@ class TrendsPage extends StatelessWidget {
     );
   }
 
+  /// The field's own label, without the "today" a log field carries: the
+  /// chart already says it is one column per day.
   String _fieldLabel(String key, String lang) {
     for (final field in spec.logFields) {
-      if (field.key == key) return field.label(lang);
+      if (field.key != key) continue;
+      return field
+          .label(lang)
+          .replaceAll(RegExp(r'\s+today$', caseSensitive: false), '')
+          .replaceAll(RegExp(r'\s+اليوم$'), '');
     }
     return key;
   }
