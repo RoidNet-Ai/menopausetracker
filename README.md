@@ -4,7 +4,7 @@ Menopause and perimenopause symptom tracker with the NICE guidance explained, HR
 
 - Package: `com.roidnet.menopausetracker`
 - Name: Menopause Symptom Tracker / سجل أعراض سن اليأس
-- Content: 54 guide entries in English and Arabic, 10 sections, 0 programme weeks, 5 log fields.
+- Content: 74 guide entries in English and Arabic, 14 sections, 8 programme weeks, 5 log fields.
 - Languages: English and Arabic, full RTL, Latin digits.
 - Storage: on device only (shared_preferences). No account, no network calls, no analytics, no ads.
 
