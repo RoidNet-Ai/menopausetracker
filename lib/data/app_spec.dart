@@ -13,6 +13,7 @@ const AppSpec spec = AppSpec(
   introEn: 'Perimenopause is a diagnosis of symptoms, not a blood test. This app helps you record them, understand what the guidance says, and walk into the appointment with a record instead of a memory.',
   introAr: 'سن اليأس المبكر تشخيص بالأعراض لا بتحليل دم. يساعدك هذا التطبيق على تسجيلها وفهم ما تقوله الإرشادات ودخول الموعد بسجل لا بذاكرة.',
   hasSignature: true,
+  hasSound: false,
   signatureTitleEn: 'Flush calendar',
   signatureTitleAr: 'تقويم الهبات',
   reportTitleEn: 'Symptom record',
