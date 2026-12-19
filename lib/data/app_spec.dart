@@ -11,7 +11,7 @@ const AppSpec spec = AppSpec(
   taglineAr: 'سجّلي الأعراض واعرفي النمط واطلبي المساعدة الصحيحة',
   seedColor: Color(0xFF8A5A44),
   introEn: 'Perimenopause is a diagnosis of symptoms, not a blood test. This app helps you record them, understand what the guidance says, and walk into the appointment with a record instead of a memory.',
-  introAr: 'سن اليأس المبكر تشخيص بالأعراض لا بتحليل دم. يساعدك هذا التطبيق على تسجيلها وفهم ما تقوله الإرشادات ودخول الموعد بسجل لا بذاكرة.',
+  introAr: 'ما قبل انقطاع الطمث تشخيص بالأعراض لا بتحليل دم. يساعدك هذا التطبيق على تسجيلها وفهم ما تقوله الإرشادات ودخول الموعد بسجل لا بذاكرة.',
   hasSignature: true,
   hasSound: false,
   hasMedicines: false,
