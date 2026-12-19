@@ -8,6 +8,7 @@ import '../../core/widgets/widgets.dart';
 import '../../data/app_spec.dart';
 import '../about/about_page.dart';
 import '../foods/foods_page.dart';
+import '../trends/trends_page.dart'; // TRENDS
 import '../guide/guide_page.dart';
 import '../log/log_page.dart';
 import '../program/program_page.dart';
@@ -167,6 +168,25 @@ class HomePage extends StatelessWidget {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => FoodsPage(state: state)),
+                    ),
+                  ),
+                // TRENDS
+                if (spec.hasTrends)
+                  ListTile(
+                    leading: const Icon(Icons.show_chart),
+                    title: Text(spec.trendTitleEn.isEmpty
+                        ? (lang == 'ar' ? 'الاتجاه' : 'Trends')
+                        : (lang == 'ar' ? spec.trendTitleAr : spec.trendTitleEn)),
+                    subtitle: Text(
+                      lang == 'ar'
+                          ? 'آخر أسبوعين، وما كتبته في أيامك الأسوأ'
+                          : 'The last fortnight, and what you noted on the worse days',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => TrendsPage(state: state),
+                      ),
                     ),
                   ),
                 if (spec.logFields.isNotEmpty)

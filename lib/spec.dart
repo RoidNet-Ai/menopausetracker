@@ -101,6 +101,10 @@ class FoodEntry {
     required this.group,
     required this.noteEn,
     required this.noteAr,
+    this.portionEn = '',
+    this.portionAr = '',
+    this.sourceName = '',
+    this.sourceUrl = '',
   });
 
   final String nameEn;
@@ -111,8 +115,19 @@ class FoodEntry {
   final String noteEn;
   final String noteAr;
 
+  /// The amount a published source gives for this food, empty when that source
+  /// gives none. Never a number this app made up.
+  final String portionEn;
+  final String portionAr;
+
+  /// The source the portion comes from: named, with the page it was read from.
+  final String sourceName;
+  final String sourceUrl;
+
   String name(String lang) => lang == 'ar' ? nameAr : nameEn;
   String note(String lang) => lang == 'ar' ? noteAr : noteEn;
+  String portion(String lang) => lang == 'ar' ? portionAr : portionEn;
+  bool get hasPortion => portionEn.isNotEmpty || portionAr.isNotEmpty;
 }
 
 class AppSpec {
@@ -143,6 +158,13 @@ class AppSpec {
     this.foodTitleAr = '',
     this.hasSound = false,
     this.hasMedicines = false,
+    this.hasPatterns = false,
+    this.hasTrends = false,
+    this.trendCountKey = '',
+    this.trendTagKey = '',
+    this.trendSideKeys = const [],
+    this.trendTitleEn = '',
+    this.trendTitleAr = '',
     this.proHeadlineEn = '',
     this.proHeadlineAr = '',
     this.proBenefitsEn = const [],
@@ -178,6 +200,20 @@ class AppSpec {
   final String foodTitleAr;
   final bool hasSound;
   final bool hasMedicines;
+
+  /// True for the apps whose log carries a scored symptom and a food, and so
+  /// can rank the foods logged on the worse days.
+  final bool hasPatterns;
+
+  /// True for the apps whose log carries a counted symptom and a note, and so
+  /// can draw a fortnight trend of the count and rank the notes written on the
+  /// worse days.
+  final bool hasTrends;
+  final String trendCountKey;
+  final String trendTagKey;
+  final List<String> trendSideKeys;
+  final String trendTitleEn;
+  final String trendTitleAr;
 
   /// What Pro is for this app, in this app's own terms, and the one line the
   /// appointment sheet opens with. Both come from the spec, so the paywall and

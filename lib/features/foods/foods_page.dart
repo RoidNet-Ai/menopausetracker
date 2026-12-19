@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/digits.dart';
 import '../../core/state/app_state.dart';
@@ -194,9 +195,61 @@ class _FoodsPageState extends State<FoodsPage> {
                             ),
                           ),
                         ),
-                        title: Text(food.name(lang),
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text(food.note(lang)),
+                        title: Row(
+                          children: [
+                            Flexible(
+                              child: Text(food.name(lang),
+                                  style: const TextStyle(fontWeight: FontWeight.w600)),
+                            ),
+                            if (food.hasPortion) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(6),
+                                  color: tone.withValues(alpha: 0.14),
+                                ),
+                                child: Text(
+                                  food.portion(lang),
+                                  style: TextStyle(
+                                    color: tone,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(food.note(lang)),
+                            if (food.hasPortion && food.sourceName.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: InkWell(
+                                  onTap: food.sourceUrl.isEmpty
+                                      ? null
+                                      : () => launchUrl(Uri.parse(food.sourceUrl)),
+                                  child: Text(
+                                    lang == 'ar'
+                                        ? 'المقدار من: ${food.sourceName}'
+                                        : 'Amount from: ${food.sourceName}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          fontSize: 11,
+                                          decoration: TextDecoration.underline,
+                                          color: scheme.onSurfaceVariant,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                         trailing: Text(
                           lang == 'ar'
                               ? (_groupLabels[food.group]?[1] ?? '')
