@@ -129,3 +129,21 @@ double _mean(List<double> values) {
   if (values.isEmpty) return 0;
   return values.reduce((a, b) => a + b) / values.length;
 }
+
+/// The window as a calendar: oldest first, one slot per day, and null for a
+/// day with no entry. The chart draws this, so a bar's position is its date
+/// and not its place in the list of days that happen to have a record.
+List<DayTrend?> seriesFor(
+  List<DayTrend> days, {
+  required DateTime now,
+  int window = 14,
+}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final byDay = <String, DayTrend>{
+    for (final day in days) day.day.toIso8601String(): day,
+  };
+  return [
+    for (var back = window - 1; back >= 0; back--)
+      byDay[today.subtract(Duration(days: back)).toIso8601String()],
+  ];
+}

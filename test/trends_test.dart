@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:menopausetracker/core/state/app_state.dart';
 import 'package:menopausetracker/data/app_spec.dart';
+import 'package:menopausetracker/core/l10n/arabic_counts.dart';
 import 'package:menopausetracker/features/trends/trends.dart';
 
 List<DayTrend> trendsOf(List<LogEntry> entries, DateTime now) => lastTrends(
@@ -71,6 +72,48 @@ void main() {
     final stats = tagStats(days);
     expect(stats.length, 1);
     expect(stats.single.days, 2);
+  });
+
+  test('a bar sits on its own date, so the bar order equals the row order', () {
+    final now = DateTime(2026, 5, 20, 20);
+    // Nine days, 1 to 9, oldest first: 12 May is 1 and 20 May is 9. If the
+    // chart ever draws its bars in a different order from the rows, this
+    // fails, because a chart that misassigns days is worse than no chart.
+    final entries = [
+      for (var i = 0; i < 9; i++)
+        LogEntry(
+          date: DateTime(2026, 5, 12 + i, 9),
+          values: {spec.trendCountKey: i + 1},
+        ),
+    ];
+    final days = trendsOf(entries, now);
+    final series = seriesFor(days, now: now);
+    expect(series.length, 14);
+    expect(series.take(5).every((day) => day == null), isTrue);
+    expect(series.skip(5).map((day) => day!.count).toList(),
+        [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(days.map((day) => day.count).toList(), [9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  });
+
+  test('a day with no entry keeps its place in the window', () {
+    final now = DateTime(2026, 5, 20, 20);
+    final days = trendsOf([
+      LogEntry(date: DateTime(2026, 5, 20, 9), values: {spec.trendCountKey: 4}),
+      LogEntry(date: DateTime(2026, 5, 18, 9), values: {spec.trendCountKey: 7}),
+    ], now);
+    final series = seriesFor(days, now: now);
+    expect(series[13]!.count, 4);
+    expect(series[12], isNull);
+    expect(series[11]!.count, 7);
+  });
+
+  test('an Arabic count of days takes the dual and the spelled numbers', () {
+    expect(arabicDayCount(1), 'يوم واحد');
+    expect(arabicDayCount(2), 'يومين');
+    expect(arabicDayCount(3), 'ثلاثة أيام');
+    expect(arabicDayCount(10), 'عشرة أيام');
+    expect(arabicDayCount(2).contains('2'), isFalse);
+    expect(arabicDayCount(11).contains('11'), isTrue);
   });
 
   test('a note on a day with no count does not score as a zero', () {

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/arabic_counts.dart';
 import '../../core/l10n/digits.dart';
 import '../../core/state/app_state.dart';
 import '../../data/app_spec.dart';
@@ -18,6 +19,7 @@ class TrendsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = state.lang;
     final ar = lang == 'ar';
+    final scheme = Theme.of(context).colorScheme;
     final now = DateTime.now();
     final entries = state.showExample ? _exampleEntries(now, ar) : state.entries;
     final days = lastTrends(
@@ -30,14 +32,7 @@ class TrendsPage extends StatelessWidget {
     final stats = tagStats(days);
     final counts = days.map((day) => day.count).whereType<double>().toList();
     final peak = counts.isEmpty ? 1.0 : counts.reduce((a, b) => a > b ? a : b);
-    final byDay = <String, DayTrend>{
-      for (final day in days) day.day.toIso8601String(): day,
-    };
-    final today = DateTime(now.year, now.month, now.day);
-    final series = [
-      for (var back = 13; back >= 0; back--)
-        byDay[today.subtract(Duration(days: back)).toIso8601String()],
-    ];
+    final series = seriesFor(days, now: now);
     final countLabel = _fieldLabel(spec.trendCountKey, lang);
     final sideLabels = {
       for (final key in spec.trendSideKeys) key: _fieldLabel(key, lang),
@@ -92,6 +87,33 @@ class TrendsPage extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 6),
+          // A colour that means something and is not explained is worse than
+          // no colour, so the key is part of the chart, not a tooltip.
+          Row(
+            children: [
+              Icon(Icons.circle, size: 9, color: scheme.primary),
+              const SizedBox(width: 4),
+              Text(ar ? 'أخفّ' : 'lighter', style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(width: 8),
+              Icon(Icons.circle, size: 9, color: scheme.tertiary),
+              const SizedBox(width: 4),
+              Text(ar ? 'أوسط' : 'middle', style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(width: 8),
+              Icon(Icons.circle, size: 9, color: scheme.error),
+              const SizedBox(width: 4),
+              Text(ar ? 'أثقل' : 'heavier', style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  ar
+                      ? 'مقارنةً بأثقل يوم لك في هذه الأسبوعين'
+                      : 'against your own heaviest day in this fortnight',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 14),
           if (stats.isNotEmpty) ...[
             Text(
@@ -118,7 +140,7 @@ class TrendsPage extends StatelessWidget {
                             ),
                             Text(
                               ar
-                                  ? 'مذكور في ${lat(stat.days)} ${stat.days == 1 ? 'يوم' : 'أيام'}'
+                                  ? 'مذكور في ${arabicDayCount(stat.days)}'
                                   : 'noted on ${stat.days} ${stat.days == 1 ? 'day' : 'days'}',
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
