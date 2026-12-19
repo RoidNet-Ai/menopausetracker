@@ -19,6 +19,7 @@ const AppSpec spec = AppSpec(
   proHeadlineAr: 'بلا إعلانات، وصفحة واحدة للطبيب.',
   sheetIntroEn: 'Your symptom scores week by week, and what changed.',
   sheetIntroAr: 'درجات أعراضك أسبوعاً بأسبوع، وما تغير.',
+  feminine: true,
   proBenefitsEn: [
     'Your symptom scores over time on one sheet',
     'The full record, not only this month',
@@ -195,7 +196,7 @@ const AppSpec spec = AppSpec(
         Item(
           titleEn: 'CBT for hot flushes and sleep',
           titleAr: 'العلاج المعرفي للهبات والنوم',
-          bodyEn: 'Cognitive behavioural therapy has good evidence for both and is recommended in the guidance.',
+          bodyEn: 'Cognitive behavioral therapy has good evidence for both and is recommended in the guidance.',
           bodyAr: 'للعلاج المعرفي السلوكي دليل جيد لكليهما وهو موصى به في الإرشادات.',
           source: Source('NICE NG23: CBT', 'https://www.nice.org.uk/guidance/ng23'),
         ),
@@ -561,7 +562,7 @@ const AppSpec spec = AppSpec(
         Item(
           titleEn: 'CBT works on how the flush is experienced',
           titleAr: 'العلاج المعرفي السلوكي يعمل على كيفية تجربة الهبّة',
-          bodyEn: 'Cognitive behavioural therapy for hot flushes has trial evidence and is recommended where HRT is unsuitable. It does not stop the flush; it reduces how much it runs the day.',
+          bodyEn: 'Cognitive behavioral therapy for hot flushes has trial evidence and is recommended where HRT is unsuitable. It does not stop the flush; it reduces how much it runs the day.',
           bodyAr: 'للعلاج المعرفي السلوكي للهبّات دليل من التجارب ويُوصى به حيث لا يناسب الهرموني. لا يوقف الهبّة لكنه يقلل سيطرتها على اليوم.',
           source: Source('NICE NG23: menopause', 'https://www.nice.org.uk/guidance/ng23'),
         ),
