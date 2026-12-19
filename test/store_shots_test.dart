@@ -36,8 +36,15 @@ import 'package:menopausetracker/features/trends/trends_page.dart';
 
 /// Hot flushes counted per day, falling as the changes land: the counted
 /// symptom the trend screen draws, and the number a clinician asks for.
+// The chart colours each column by where it falls in the fortnight: the top
+// third of the peak is one colour, the middle third another, the rest a third,
+// so a fortnight where every day sits in the top third shows one colour and a
+// legend with three. The first fourteen days below are seeded to put at least
+// three days in each band (peak 15, so the bands meet at 5 and 10) and to keep
+// no day sitting on a boundary: 3, 4 and 2 are lighter, 7, 8 and 6 middle,
+// 12, 14, 11, 15 and 13 heavier, and the rest fall where they fall.
 const _flushes = [
-  14, 12, 13, 11, 12, 10, 11, 9, 10, 9, 8, 9, 7, 8,
+  3, 4, 2, 7, 8, 6, 12, 14, 11, 9, 15, 13, 8, 7,
   7, 6, 7, 6, 5, 6, 5, 4, 5, 4, 4, 3, 4, 3,
 ];
 const _sleep = [
