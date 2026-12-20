@@ -103,4 +103,50 @@ void main() {
       }
     }
   });
+
+  // A trend needs enough days on both sides of the window to be a comparison.
+  LogEntry day(int daysAgo, double value) => LogEntry(
+        date: now.subtract(Duration(days: daysAgo)),
+        values: {'flushes': value},
+      );
+
+  test('ten days against two does not claim a trend', () {
+    final entries = <LogEntry>[
+      day(20, 8),
+      day(18, 8),
+      for (var i = 0; i < 10; i++) day(i, 2),
+    ];
+    final flushes =
+        summariseSymptoms(entries, now: now).firstWhere((s) => s.key == 'flushes');
+    expect(flushes.recentDays, 10);
+    expect(flushes.previousDays, 2);
+    expect(flushes.trend, isNull,
+        reason: 'ten days against two is not a comparison');
+  });
+
+  test('three days on each side can claim one', () {
+    final entries = <LogEntry>[
+      for (var i = 0; i < 3; i++) day(20 - i, 8),
+      for (var i = 0; i < 3; i++) day(i, 2),
+    ];
+    final flushes =
+        summariseSymptoms(entries, now: now).firstWhere((s) => s.key == 'flushes');
+    expect(flushes.trend, SymptomTrend.better);
+  });
+
+  test('the summary line names both halves', () {
+    final entries = <LogEntry>[
+      for (var i = 0; i < 4; i++) day(20 - i, 8),
+      for (var i = 0; i < 6; i++) day(i, 2),
+    ];
+    final summary = summariseSymptoms(entries, now: now);
+    final text = visitSummaryLines(
+      summary: summary,
+      entries: entries,
+      lang: 'en',
+      now: now,
+    ).join('\n');
+    expect(text.contains('(4 + 6)'), isTrue,
+        reason: 'the two halves must be counted, not just their total');
+  });
 }

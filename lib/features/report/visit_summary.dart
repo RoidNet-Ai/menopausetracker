@@ -23,6 +23,8 @@ class SymptomSummary {
     required this.worst,
     required this.recent,
     required this.previous,
+    this.recentDays = 0,
+    this.previousDays = 0,
   });
 
   final String key;
@@ -49,6 +51,15 @@ class SymptomSummary {
   /// Mean over the older half, or null.
   final double? previous;
 
+  /// How many days each half of the window carries. A mean over ten days and a
+  /// mean over two are not a comparison, and "improving" from that pair is a
+  /// claim the data does not support.
+  final int recentDays;
+  final int previousDays;
+
+  /// Under this many days on either side, the app says it cannot compare.
+  static const int enoughDays = 3;
+
   String label(String lang) => lang == 'ar' ? labelAr : labelEn;
 
   String cardLabel(String lang) {
@@ -62,6 +73,7 @@ class SymptomSummary {
   /// drawing a flat line and implying steady.
   SymptomTrend? get trend {
     if (recent == null || previous == null) return null;
+    if (recentDays < enoughDays || previousDays < enoughDays) return null;
     final change = recent! - previous!;
     if (change.abs() < 0.5) return SymptomTrend.steady;
     return change > 0 ? SymptomTrend.worse : SymptomTrend.better;
@@ -130,6 +142,8 @@ List<SymptomSummary> summariseSymptoms(
       worst: values.reduce((a, b) => a > b ? a : b),
       recent: _mean(recentValues),
       previous: _mean(previousValues),
+      recentDays: recentValues.length,
+      previousDays: previousValues.length,
     ));
   }
   return out;
@@ -179,8 +193,8 @@ List<String> visitSummaryLines({
     // takes the same heading: the day's label says "today" over 28 days.
     final heading = item.cardLabel(lang);
     lines.add(ar
-        ? '$heading: متوسط ${_oneDecimal(item.average!)} · أسوأ يوم ${_oneDecimal(item.worst!)} · ${lat(item.daysLogged)} يوماً · $trend'
-        : '$heading: average ${_oneDecimal(item.average!)} · worst day ${_oneDecimal(item.worst!)} · ${lat(item.daysLogged)} days · $trend');
+        ? '$heading: متوسط ${_oneDecimal(item.average!)} · أسوأ يوم ${_oneDecimal(item.worst!)} · ${lat(item.daysLogged)} يوماً (${lat(item.previousDays)} + ${lat(item.recentDays)}) · $trend'
+        : '$heading: average ${_oneDecimal(item.average!)} · worst day ${_oneDecimal(item.worst!)} · ${lat(item.daysLogged)} days (${lat(item.previousDays)} + ${lat(item.recentDays)}) · $trend');
   }
   if (lines.last == '') {
     lines.add(ar ? 'لا توجد أرقام مسجلة بعد.' : 'No numbers logged yet.');
