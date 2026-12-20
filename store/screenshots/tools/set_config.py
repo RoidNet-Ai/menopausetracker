@@ -117,12 +117,17 @@ FRAMES = [
 ]
 
 SEARCH = {
+    # The graphic's phone is 1926 canvas rows tall and phone_top 870 puts its
+    # bottom exactly on the canvas edge, so the visible window is the crop
+    # itself: 1946 rows, opening in the paper under the app bar and closing in
+    # the paper past the last entry. At the default 900 the window is 26 rows
+    # shorter than the crop and the edge lands inside the form instead.
     "capture": "log",
-    "offset": (560, 560),
-    "bottom": 2300,
+    "offset": (145, 145),
+    "bottom": 2091,
     "claim_en": "One record of every day",
     "claim_ar": "سجل واحد لكل يوم",
-    "phone_top": 900,
+    "phone_top": 870,
     "headline_size": 104,
 }
 FEATURE = {
