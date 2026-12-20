@@ -44,3 +44,11 @@ were read in full - do not read this note as "the app was read".
 None outstanding. The one open question was whether a seven-week block or a
 seven-day cycle carried the recovery day; that belonged to pelvicfloortrainer,
 not here.
+
+## How much was looked at
+
+314 pairs were extracted and compared against their English, out of
+466 Arabic strings in this repo - about 67%. Everything outside the
+pair set was not read at all. Inside it, the strings in the sections above are
+the ones that failed a check; the rest passed a comparison against their
+English, which is not the same as a full review by a reader.
