@@ -76,30 +76,39 @@ List<Map<String, Object?>> _entries(String lang, [int? keep]) {
 }
 
 Future<void> _loadFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT'] ?? '/tmp/flutter';
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root == null || root.isEmpty) {
+    throw StateError('FLUTTER_ROOT is not set: the capture needs the SDK fonts');
+  }
   final material = Directory('$root/bin/cache/artifacts/material_fonts');
+
+  // Every family is required. A missing one draws boxes, or the wrong
+  // letterforms, in a frame that still passes - and the frames are the product.
   Future<void> load(String family, File file) async {
-    if (!file.existsSync()) return;
+    if (!file.existsSync()) {
+      throw StateError('$family font not found at ${file.path}');
+    }
     final loader = FontLoader(family)
       ..addFont(Future.value(file.readAsBytesSync().buffer.asByteData()));
     await loader.load();
   }
 
-  // The suite draws every glyph as a box unless a real font is registered, and
-  // the app ships none: Latin comes from the SDK's Roboto, Arabic from the
-  // Almarai in the store-art kit's neighbour app. That is a capture-environment
-  // fix, not something the app carries.
+  // The app ships no fonts: Latin comes from the SDK's Roboto, and the Arabic
+  // faces are vendored under test/fonts as OFL fixtures. This used to read them
+  // out of a neighbouring app's assets, which worked on exactly one machine and
+  // drew blocks everywhere else without saying so. That is a capture
+  // environment fix, not something the app carries.
   for (final weight in const ['Regular', 'Medium', 'Bold']) {
     await load('Roboto', File('${material.path}/Roboto-$weight.ttf'));
   }
   await load('MaterialIcons', File('${material.path}/MaterialIcons-Regular.otf'));
-  await load('Noto Sans', File('/tmp/apps/movingday/assets/fonts/noto/NotoSans-Regular.ttf'));
-  final almarai = File('/tmp/apps/movingday/assets/fonts/almarai/Almarai-Regular.ttf');
+  await load('Noto Sans', File('test/fonts/NotoSans-Regular.ttf'));
+  final almarai = File('test/fonts/Almarai-Regular.ttf');
   await load('Almarai', almarai);
   // The theme names 'Noto Sans Arabic' and 'Noto Naskh Arabic' as its own
   // fallbacks, so a widget styled from the theme asks for those families by
-  // name. Registering them against the same file keeps a themed label (the
-  // Save button) from drawing as boxes while the rest of the page reads fine.
+  // name. Registering them against the same file keeps a themed label from
+  // drawing as boxes while the rest of the page reads fine.
   await load('Noto Sans Arabic', almarai);
   await load('Noto Naskh Arabic', almarai);
 }
