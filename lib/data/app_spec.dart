@@ -105,7 +105,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Hot flushes and night sweats',
           titleAr: 'الهبات الساخنة والتعرق الليلي',
           bodyEn: 'The most common and the most treatable. HRT is the most effective option; non-hormonal medicines and CBT also help.',
-          bodyAr: 'الأكثر شيوعاً والأكثر قابلية للعلاج. الهرمونات البديلة الأنفع والأدوية غير الهرمونية والعلاج المعرفي يساعدان أيضاً.',
+          bodyAr: 'الأكثر شيوعاً والأكثر قابلية للعلاج. العلاج الهرموني الأنفع والأدوية غير الهرمونية والعلاج المعرفي يساعدان أيضاً.',
           source: Source('NICE NG23: treatment', 'https://www.nice.org.uk/guidance/ng23'),
         ),
         Item(
@@ -119,7 +119,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Mood and anxiety',
           titleAr: 'المزاج والقلق',
           bodyEn: 'Low mood and new anxiety are common and are not a character change. CBT and HRT both have evidence, depending on the picture.',
-          bodyAr: 'انخفاض المزاج والقلق الجديد شائعان وليسا تغيراً في الشخصية. العلاج المعرفي والهرمونات لهما دليل بحسب الصورة.',
+          bodyAr: 'انخفاض المزاج والقلق الجديد شائعان وليسا تغيراً في الشخصية. العلاج المعرفي السلوكي والهرمونات لهما دليل بحسب الصورة.',
           source: Source('NICE NG23', 'https://www.nice.org.uk/guidance/ng23'),
         ),
         Item(
@@ -148,7 +148,7 @@ const AppSpec spec = AppSpec(
     Section(
       id: 'hrt',
       titleEn: 'HRT, in plain terms',
-      titleAr: 'الهرمونات البديلة ببساطة',
+      titleAr: 'العلاج الهرموني ببساطة',
       subtitleEn: '',
       subtitleAr: '',
       items: [
@@ -205,7 +205,7 @@ const AppSpec spec = AppSpec(
       items: [
         Item(
           titleEn: 'CBT for hot flushes and sleep',
-          titleAr: 'العلاج المعرفي للهبات والنوم',
+          titleAr: 'العلاج المعرفي السلوكي للهبات والنوم',
           bodyEn: 'Cognitive behavioral therapy has good evidence for both and is recommended in the guidance.',
           bodyAr: 'للعلاج المعرفي السلوكي دليل جيد لكليهما وهو موصى به في الإرشادات.',
           source: Source('NICE NG23: CBT', 'https://www.nice.org.uk/guidance/ng23'),
