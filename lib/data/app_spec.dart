@@ -307,7 +307,7 @@ const AppSpec spec = AppSpec(
       items: [
         Item(
           titleEn: 'Layer the bed, not the room',
-          titleAr: 'طبّق الفراش لا الغرفة',
+          titleAr: 'طبقات الفراش لا الغرفة',
           bodyEn: 'A light duvet you can throw off, a cotton sheet, and a room around 18 C. Waking hot and pushing off one layer settles faster than getting up to change the bedding.',
           bodyAr: 'لحاف خفيف تستطيعين رميه وملاءة قطنية وغرفة نحو 18 درجة. الاستيقاظ من الحر ورمي طبقة واحدة أسرع من النهوض لتغيير الفراش.',
           source: Source('NICE NG23: menopause', 'https://www.nice.org.uk/guidance/ng23'),

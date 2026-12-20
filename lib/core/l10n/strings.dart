@@ -18,6 +18,7 @@ const Map<String, Map<String, String>> uiStrings = {
   'sources': {'en': 'Sources', 'ar': 'المصادر'},
   'disclaimer': {'en': 'Important', 'ar': 'تنبيه مهم'},
   'start_here': {'en': 'Start here', 'ar': 'ابدأ من هنا'},
+  'start_here_f': {'en': 'Start here', 'ar': 'ابدئي من هنا'},
   'your_progress': {'en': 'Your progress', 'ar': 'تقدمك'},
   'example_title': {'en': 'This is an example', 'ar': 'هذا مثال'},
   'example_body': {

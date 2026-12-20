@@ -83,7 +83,7 @@ class _FoodsPageState extends State<FoodsPage> {
               onChanged: (value) => setState(() => _query = value),
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
-                hintText: lang == 'ar' ? 'ابحث عن طعام' : 'Search a food',
+                hintText: lang == 'ar' ? 'ابحثي عن طعام' : 'Search a food',
                 border: const OutlineInputBorder(),
                 isDense: true,
               ),
@@ -150,7 +150,7 @@ class _FoodsPageState extends State<FoodsPage> {
                       const SizedBox(height: 2),
                       Text(
                         lang == 'ar'
-                            ? 'كل قطعة مجموعة، وحجمها بعدد أطعمتها. اضغط مجموعة أدناه.'
+                            ? 'كل قطعة مجموعة، وحجمها بعدد أطعمتها. اضغطي مجموعة أدناه.'
                             : 'Each slice is one group, sized by its foods. Tap a group below.',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -165,7 +165,7 @@ class _FoodsPageState extends State<FoodsPage> {
             child: foods.isEmpty
                 ? Center(
                     child: Text(
-                      lang == 'ar' ? 'لا نتيجة. جرّب كلمة أخرى.' : 'Nothing found. Try another word.',
+                      lang == 'ar' ? 'لا نتيجة. جرّبي كلمة أخرى.' : 'Nothing found. Try another word.',
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                   )

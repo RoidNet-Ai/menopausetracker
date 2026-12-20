@@ -49,7 +49,7 @@ class ReportPage extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   ar
-                      ? 'لا توجد أرقام في آخر أربعة أسابيع بعد. سجّل بضعة أيام وسيتكوّن هذا الملخص من تلقاء نفسه.'
+                      ? 'لا توجد أرقام في آخر أربعة أسابيع بعد. سجّلي بضعة أيام وسيتكوّن هذا الملخص من تلقاء نفسه.'
                       : 'No numbers in the last four weeks yet. Log a few days and this summary builds itself.',
                   style: const TextStyle(height: 1.5),
                 ),
