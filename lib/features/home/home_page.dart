@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:clock/clock.dart';
 
 import '../../core/l10n/digits.dart';
 import '../../core/monetize/ad_banner.dart';
@@ -9,13 +8,13 @@ import '../../core/widgets/widgets.dart';
 import '../../data/app_spec.dart';
 import '../about/about_page.dart';
 import '../foods/foods_page.dart';
+import '../trends/trends_page.dart'; // TRENDS
 import '../guide/guide_page.dart';
 import '../log/log_page.dart';
 import '../program/program_page.dart';
 import '../report/report_page.dart';
 import '../settings/settings_page.dart';
 import '../signature/signature_section.dart';
-import '../trends/trends_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.state});
@@ -29,7 +28,14 @@ class HomePage extends StatelessWidget {
     final total = spec.stepCount;
     return Scaffold(
       appBar: AppBar(
-        title: Text(spec.name(lang)),
+        // "Menopause Symptom Trac..." was the app bar on a 390 dp phone. The
+        // name is the app's identity on the first screen, so it is sized to
+        // fit rather than truncated.
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(spec.name(lang)),
+        ),
         actions: [
           IconButton(
             onPressed: () => Navigator.of(context).push(
@@ -60,24 +66,6 @@ class HomePage extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: SignatureSection(state: state),
-              ),
-            ),
-          ],
-          if (spec.hasTrends) ...[
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.show_chart),
-                title: Text(spec.trendTitleEn.isEmpty
-                    ? (lang == 'ar' ? 'الاتجاه' : 'Trends')
-                    : (lang == 'ar' ? spec.trendTitleAr : spec.trendTitleEn)),
-                subtitle: Text(lang == 'ar'
-                    ? 'آخر أسبوعين، وما كتبته في أيامك الأسوأ'
-                    : 'The last fortnight, and what you noted on the worse days'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => TrendsPage(state: state)),
-                ),
               ),
             ),
           ],
@@ -147,11 +135,9 @@ class HomePage extends StatelessWidget {
                         // line, so Arabic gets a word instead of a slash.
                         // The count names its unit: "9 / 36" alone leaves the
                         // reader to work out what is being counted.
-                        Flexible(
-                          child: Pill(lang == 'ar'
-                              ? '${lat(done)} من ${lat(total)} ${t('steps_word', lang)}'
-                              : '${lat(done)} / ${lat(total)} ${t('steps_word', lang)}'),
-                        ),
+                        Pill(lang == 'ar'
+                            ? '${lat(done)} من ${lat(total)} ${t('steps_word', lang)}'
+                            : '${lat(done)} / ${lat(total)} ${t('steps_word', lang)}'),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -189,6 +175,25 @@ class HomePage extends StatelessWidget {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => FoodsPage(state: state)),
+                    ),
+                  ),
+                // TRENDS
+                if (spec.hasTrends)
+                  ListTile(
+                    leading: const Icon(Icons.show_chart),
+                    title: Text(spec.trendTitleEn.isEmpty
+                        ? (lang == 'ar' ? 'الاتجاه' : 'Trends')
+                        : (lang == 'ar' ? spec.trendTitleAr : spec.trendTitleEn)),
+                    subtitle: Text(
+                      lang == 'ar'
+                          ? 'آخر أسبوعين، وما كتبته في أيامك الأسوأ'
+                          : 'The last fortnight, and what you noted on the worse days',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => TrendsPage(state: state),
+                      ),
                     ),
                   ),
                 if (spec.logFields.isNotEmpty)
@@ -325,9 +330,9 @@ class _WeekCard extends StatelessWidget {
                   onPressed: () async {
                     final picked = await showDatePicker(
                       context: context,
-                      initialDate: clock.now(),
-                      firstDate: clock.now().subtract(const Duration(days: 400)),
-                      lastDate: clock.now(),
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime.now().subtract(const Duration(days: 400)),
+                      lastDate: DateTime.now(),
                     );
                     if (picked != null) {
                       await state.setDateFlag('programme_start', picked);
@@ -341,7 +346,7 @@ class _WeekCard extends StatelessWidget {
         ),
       );
     }
-    final days = clock.now().difference(start).inDays;
+    final days = DateTime.now().difference(start).inDays;
     final weekIndex = (days ~/ 7).clamp(0, spec.weeks.length - 1);
     final week = spec.weeks[weekIndex];
     var nextIndex = 0;
@@ -366,13 +371,13 @@ class _WeekCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    _weekHeading(lang, weekIndex, week.title(lang)),
+                    // The title already names the week: "Week 7: mood and
+                    // worry". Prefixing it printed the week twice.
+                    week.title(lang),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
-                Flexible(
-                  child: Pill('${lat(days + 1)} ${lang == 'ar' ? 'يوم' : 'days'}'),
-                ),
+                Pill('${lat(days + 1)} ${lang == 'ar' ? 'يوم' : 'days'}'),
               ],
             ),
             const SizedBox(height: 6),
@@ -400,15 +405,4 @@ class _WeekCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The week card's heading. A spec that already titles its week "Week 2:
-/// feeding rhythm" gets no second "Week 2 \u00b7" in front of it: the card read
-/// "Week 2 \u00b7 Week 2: feeding rhythm", which nobody sees in the code and
-/// everybody sees in a store frame.
-String _weekHeading(String lang, int index, String title) {
-  final label = lang == 'ar' ? '\u0627\u0644\u0623\u0633\u0628\u0648\u0639' : 'Week';
-  final numbered = '$label ${lat(index + 1)}';
-  if (title.startsWith(numbered)) return title;
-  return '$numbered \u00b7 $title';
 }
