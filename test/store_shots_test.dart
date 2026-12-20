@@ -1,0 +1,293 @@
+// Store-art captures, not regression goldens.
+//
+// Every frame is this app's own widget tree drawn at phone size and written
+// straight to PNG through RepaintBoundary.toImage. Nothing is compared by the
+// suite, so a plain `flutter test` writes nothing: the captures are rebuilt on
+// purpose only.
+//
+//   flutter test --dart-define=CAPTURE_MODE=true test/store_shots_test.dart
+//
+// One test per language. The image call runs inside tester.runAsync, because a
+// toImage taken on the test's own clock deadlocks the raster thread while an
+// animation is on screen, and the suite then looks like a hang. Data is seeded
+// through the same prefs keys the app reads, with the worked example cleared, so
+// the frames show a fortnight of real entries rather than the app's own example.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:menopausetracker/core/state/app_state.dart';
+import 'package:menopausetracker/core/theme/app_theme.dart';
+import 'package:menopausetracker/data/app_spec.dart';
+import 'package:menopausetracker/features/about/about_page.dart';
+import 'package:menopausetracker/features/clinic/clinic_sheet_page.dart';
+import 'package:menopausetracker/features/foods/foods_page.dart';
+import 'package:menopausetracker/features/guide/guide_page.dart';
+import 'package:menopausetracker/features/home/home_page.dart';
+import 'package:menopausetracker/features/log/log_page.dart';
+import 'package:menopausetracker/features/program/program_page.dart';
+import 'package:menopausetracker/features/report/report_page.dart';
+import 'package:menopausetracker/features/trends/trends_page.dart';
+
+const bool _captureMode = bool.fromEnvironment('CAPTURE_MODE');
+String? _skipReason;
+String captureDir() => 'store/captures';
+
+/// A fortnight of entries, the last sixteen days counting back from today, so
+/// the trend has a shape and the report has something to summarise. Flushes
+/// rise in the middle and settle; sleep and mood move against them; the note
+/// names a trigger on the days the flush count is highest.
+List<Map<String, Object?>> _entries(String lang, [int? keep]) {
+  final today = DateTime.now();
+  const flushes = [4, 5, 7, 9, 8, 6, 5, 4, 3, 3, 4, 6, 8, 7, 5, 4];
+  const sleep = [7, 6, 5, 4, 4, 5, 6, 7, 8, 8, 7, 6, 4, 5, 6, 7];
+  const mood = [8, 7, 6, 5, 5, 6, 7, 8, 8, 9, 8, 7, 5, 6, 7, 8];
+  const joints = [3, 4, 5, 6, 6, 5, 4, 3, 2, 2, 3, 4, 6, 5, 4, 3];
+  final notesEn = {
+    3: 'Warm evening, no fan in the room.',
+    12: 'Coffee after four, then a bad night.',
+  };
+  final notesAr = {
+    3: 'مساء حار ولا مروحة في الغرفة.',
+    12: 'قهوة بعد الرابعة ثم ليلة سيئة.',
+  };
+  final notes = lang == 'ar' ? notesAr : notesEn;
+  final n = keep ?? flushes.length;
+  return List<Map<String, Object?>>.generate(n, (i) {
+    final date = DateTime(today.year, today.month, today.day)
+        .subtract(Duration(days: n - 1 - i));
+    return {
+      'date': date.toIso8601String(),
+      'values': {
+        'flushes': flushes[flushes.length - n + i],
+        'sleep': sleep[sleep.length - n + i],
+        'mood': mood[mood.length - n + i],
+        'joints': joints[joints.length - n + i],
+      },
+      'note': notes[flushes.length - n + i] ?? '',
+    };
+  });
+}
+
+Future<void> _loadFonts() async {
+  final root = Platform.environment['FLUTTER_ROOT'] ?? '/tmp/flutter';
+  final material = Directory('$root/bin/cache/artifacts/material_fonts');
+  Future<void> load(String family, File file) async {
+    if (!file.existsSync()) return;
+    final loader = FontLoader(family)
+      ..addFont(Future.value(file.readAsBytesSync().buffer.asByteData()));
+    await loader.load();
+  }
+
+  // The suite draws every glyph as a box unless a real font is registered, and
+  // the app ships none: Latin comes from the SDK's Roboto, Arabic from the
+  // Almarai in the store-art kit's neighbour app. That is a capture-environment
+  // fix, not something the app carries.
+  for (final weight in const ['Regular', 'Medium', 'Bold']) {
+    await load('Roboto', File('${material.path}/Roboto-$weight.ttf'));
+  }
+  await load('MaterialIcons', File('${material.path}/MaterialIcons-Regular.otf'));
+  await load('Noto Sans', File('/tmp/apps/movingday/assets/fonts/noto/NotoSans-Regular.ttf'));
+  final almarai = File('/tmp/apps/movingday/assets/fonts/almarai/Almarai-Regular.ttf');
+  await load('Almarai', almarai);
+  // The theme names 'Noto Sans Arabic' and 'Noto Naskh Arabic' as its own
+  // fallbacks, so a widget styled from the theme asks for those families by
+  // name. Registering them against the same file keeps a themed label (the
+  // Save button) from drawing as boxes while the rest of the page reads fine.
+  await load('Noto Sans Arabic', almarai);
+  await load('Noto Naskh Arabic', almarai);
+}
+
+Future<AppState> _boot(String lang, [int? keep]) async {
+  SharedPreferences.setMockInitialValues({
+    'locale': lang,
+    'onboarded': true,
+    'example_cleared': true,
+    'entries': jsonEncode(_entries(lang, keep)),
+    // The program page keys a step as w<week>s<step>, counted from zero.
+    'steps': [
+      for (var w = 0; w < spec.weeks.length; w++)
+        for (var s = 0; s < spec.weeks[w].steps.length; s++) 'w${w}s$s',
+    ].take(9).toList(),
+  });
+  final state = AppState();
+  await state.load();
+  return state;
+}
+
+void main() {
+  setUpAll(() async {
+    if (!_captureMode) {
+      _skipReason = 'capture run only: --dart-define=CAPTURE_MODE=true';
+      return;
+    }
+    Directory(captureDir()).createSync(recursive: true);
+    await _loadFonts();
+  });
+
+  for (final arabic in [false, true]) {
+    final lang = arabic ? 'ar' : 'en';
+    testWidgets('capture $lang', (tester) async {
+      if (_skipReason != null) {
+        markTestSkipped(_skipReason!);
+        return;
+      }
+      // flutter_test paints every shadow as a solid black shape, which turns a
+      // raised card into a black ring. The flag is read at paint time.
+      debugDisableShadows = false;
+      addTearDown(() => debugDisableShadows = true);
+
+      tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+
+      final state = await _boot(lang);
+      final key = GlobalKey();
+
+      void drain() {
+        for (Object? e = tester.takeException();
+            e != null;
+            e = tester.takeException()) {
+          debugPrint('drawn with: $e');
+        }
+      }
+
+      Future<void> shot(String name) async {
+        await tester.pump(const Duration(milliseconds: 400));
+        drain();
+        final boundary =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 3.0);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('${captureDir()}/${lang}_$name.png')
+              .writeAsBytesSync(bytes!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
+
+      Future<void> pumpPage(Widget page) async {
+        final theme = buildTheme(spec);
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: theme.copyWith(
+                textTheme: theme.textTheme.apply(
+                  fontFamilyFallback: const ['Roboto', 'Noto Sans', 'Almarai'],
+                ),
+              ),
+              locale: Locale(lang),
+              supportedLocales: const [Locale('en'), Locale('ar')],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              builder: (context, child) => Directionality(
+                textDirection:
+                    arabic ? TextDirection.rtl : TextDirection.ltr,
+                child: child ?? const SizedBox.shrink(),
+              ),
+              home: page,
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        drain();
+      }
+
+      await pumpPage(HomePage(state: state));
+      await shot('home');
+
+      await pumpPage(LogPage(state: state));
+      // The form opens blank, and a blank form is a half-empty screen. Filled
+      // here the way a person would fill it: seven flushes, sleep and mood
+      // tapped in on their sliders, and the trigger written down.
+      await tester.enterText(find.byType(TextFormField).first, '7');
+      await tester.pump();
+      final sliders = find.byType(Slider);
+      const targets = [0.5, 0.6, 0.4];
+      for (var i = 0; i < sliders.evaluate().length && i < targets.length; i++) {
+        final r = tester.getRect(sliders.at(i));
+        await tester.tapAt(Offset(r.left + r.width * targets[i], r.center.dy));
+        await tester.pump();
+      }
+      await tester.enterText(find.byType(TextField).at(1),
+          arabic ? 'قهوة بعد الرابعة.' : 'Coffee after four.');
+      await tester.enterText(find.byType(TextField).last,
+          arabic ? 'ليلة سيئة بعدها.' : 'A bad night after it.');
+      await tester.pump(const Duration(milliseconds: 300));
+      drain();
+      await shot('log');
+      // The form opens empty for a new entry; the fortnight behind it is the
+      // part that shows the app doing its job, so a second frame carries the
+      // history rather than a row of zeroes.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -520));
+      await tester.pump(const Duration(milliseconds: 500));
+      drain();
+      await shot('log_b');
+
+      await pumpPage(TrendsPage(state: state));
+      await shot('trends');
+
+      await pumpPage(ReportPage(state: state));
+      await shot('report');
+      // At 844 dp the four metric cards and the questions list that follows
+      // them have no blank band between them wide enough for a cut, so a crop of
+      // this page can only end inside the list. On a taller surface the whole
+      // page lays out in one image and the paper under the disclaimer is there
+      // to cut in, which is what the frame needs at App Store height.
+      tester.view.physicalSize = const Size(390 * 3, 1100 * 3);
+      await pumpPage(ReportPage(state: state));
+      await shot('report_tall');
+      tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+
+      await pumpPage(GuidePage(state: state));
+      await shot('guide');
+
+      // The first section opened, so the frame shows the guidance itself rather
+      // than a list of section titles.
+      await pumpPage(SectionPage(section: spec.sections.first, state: state));
+      await shot('section');
+
+      // The log screen is the one page whose cards sit 24 rows apart, which
+      // leaves no cut with 13 clear rows on both sides of it, so the frames for
+      // it open under the form and close on the paper past the last entry. That
+      // needs the list to end inside the card, and the card is a different
+      // height in each store.
+      // Scrolled a third of a card up, so the list under the form sits where a
+      // Play-height crop can open under the form and close on the paper past the
+      // last entry.
+      await pumpPage(LogPage(state: state));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -171));
+      await tester.pump(const Duration(milliseconds: 500));
+      drain();
+      await shot('log_s');
+
+
+      await pumpPage(ProgramPage(state: state));
+      await shot('program');
+
+      await pumpPage(FoodsPage(state: state));
+      await shot('foods');
+
+      await pumpPage(ClinicSheetPage(state: state));
+      await shot('clinic');
+
+      await pumpPage(AboutPage(state: state));
+      await shot('about');
+
+      // The home screen's lower half: the progress card, the program button and
+      // the quick actions under it.
+      await pumpPage(HomePage(state: state));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -620));
+      await tester.pump(const Duration(milliseconds: 500));
+      drain();
+      await shot('home_b');
+    });
+  }
+}

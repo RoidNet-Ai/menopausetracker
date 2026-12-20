@@ -1,0 +1,137 @@
+# -*- coding: utf-8 -*-
+"""The Menopause Symptom Tracker store set, frame by frame.
+
+Every frame is a real capture from store/captures, written by the app's own
+widget test (test/store_shots_test.dart) at the head named in captures_commit.
+Nothing here draws an app screen: a missing capture stops the build.
+
+`offset` and `bottom` are rows of the capture itself: the frame opens at
+`offset` and stops at `bottom`, cropped with PIL before the card is built.
+Both are per store and per language, and every number was measured on this
+app's own captures rather than copied from another app:
+
+  - A cut only lands where the nearest ink is at least 13 rows away, measured
+    up and down from the cut row, on both edges. The test that produces those
+    numbers is written up in MEASUREMENTS.md.
+  - That rule is why this app's history list is framed from the paper under the
+    form to the paper past the last entry: its rows sit 24 rows apart, so no
+    cut between two of them can be 13 rows clear on both sides.
+  - The App Store card is taller than the Play one, so a screen can be
+    frameable in one store and not the other. The report screen is the case
+    here: its four metric cards and the questions list that follows them have
+    no pair of clean bands 1717 rows apart, which is the shortest App Store
+    card, so it ships in the Play set and the program screen takes its place
+    in the App Store set.
+
+The captures are seeded by the harness: sixteen days of entries with the flush
+count rising through the middle and settling after, sleep and mood moving
+against it, and a note on the two worst days.
+"""
+
+APP = {
+    "name_en": "Menopause Symptom Tracker",
+    "name_ar": "سجل أعراض سن اليأس",
+    "palette": dict(primary="#8A5A44", paper="#F7F8FA", accent="#C08A6E", ink="#1C1913"),
+    "motif": "chart",
+    "captures_dir": "store/captures",
+    "captures_commit": "6d70c97",
+}
+
+# One entry per frame. capture/offset/bottom take either one value or a dict
+# keyed by store, and any of them can be a (en, ar) pair for the two languages.
+FRAMES = [
+    # The flush calendar with sixteen days filled in, the red flag card under it,
+    # the week card and the progress bar. Opens under the app bar, which prints
+    # the app name a second time, and closes in the paper above the quick
+    # actions: the label there is the next block and stays out of the crop.
+    dict(
+        capture="home",
+        offset={"apple": (133, 138), "play": (133, 138)},
+        bottom={"apple": (2280, 2245), "play": (1770, 1726)},
+        cap_en="A fortnight of entries on one calendar",
+        cap_ar="أسبوعان من التسجيل في تقويم واحد",
+    ),
+    # The entry form filled in the way a person fills it - seven flushes, the
+    # sliders moved, the trigger written down - and the history under it. App
+    # Store only: the form is taller than a Play card, and below it the history
+    # rows sit 24 rows apart, so there is no Play crop that opens under the form
+    # and closes on paper without slicing a row.
+    dict(
+        capture="log",
+        stores=("apple",),
+        offset={"apple": (133, 138)},
+        bottom={"apple": (2215, 2215)},
+        cap_en="Every entry kept, so the pattern is there to read",
+        cap_ar="كل ما سجّلتيه محفوظ، والنمط واضح للقراءة",
+    ),
+    # Play instead carries the home screen scrolled to its lower half: the
+    # progress bar with the program button and the quick actions under it.
+    dict(
+        capture="home_b",
+        stores=("play",),
+        offset={"play": (132, 138)},
+        bottom={"play": (1570, 1750)},
+        cap_en="The program, the guide and the report, one tap from the diary",
+        cap_ar="البرنامج والدليل والتقرير، على بعد لمسة من السجل",
+    ),
+    # The fortnight chart and the days it calls out. The App Store crop stops
+    # above the day table, because a table showing one row reads as cut; the
+    # Play crop carries the table whole.
+    dict(
+        capture="trends",
+        offset={"apple": (132, 138), "play": (1027, 1051)},
+        bottom={"apple": (2120, 2224), "play": (2500, 2490)},
+        cap_en="The fortnight on one chart, and the days that were worst",
+        cap_ar="الأسبوعان في رسم واحد، وأصعب الأيام مسمّاة",
+    ),
+    # The guide's sections, each opening into what the guidance actually says.
+    dict(
+        capture="guide",
+        offset={"apple": (119, 138), "play": (119, 138)},
+        bottom={"apple": (1864, 1864), "play": (1759, 1778)},
+        cap_en="What the guidance actually says, section by section",
+        cap_ar="ما تقوله الإرشادات فعلاً، قسماً بقسم",
+    ),
+    # The program, week by week, with the first nine steps ticked off. No Play
+    # crop: its week cards sit 24 rows apart, like the history rows.
+    dict(
+        capture="program",
+        stores=("apple",),
+        offset={"apple": (133, 148)},
+        bottom={"apple": (1940, 1885)},
+        cap_en="A week-by-week program, each step ticked as it is done",
+        cap_ar="برنامج أسبوعاً بأسبوع، وكل خطوة تُعلَّم عند إنجازها",
+    ),
+    # The report: the four symptoms averaged over the four weeks, the worst day
+    # for each, and the questions to take into the appointment. Play only: at
+    # App Store card height the metric cards and the questions list that follows
+    # them have no pair of clean bands to cut between.
+    dict(
+        capture="report",
+        stores=("play",),
+        offset={"play": (133, 138)},
+        bottom={"play": (1750, 1618)},
+        cap_en="Your own numbers, ready for the appointment",
+        cap_ar="أرقامك أنت، جاهزة لدخول الموعد",
+    ),
+]
+
+SEARCH = {
+    "capture": "log",
+    "offset": (560, 560),
+    "bottom": 2300,
+    "claim_en": "One record of every day",
+    "claim_ar": "سجل واحد لكل يوم",
+    "phone_top": 900,
+    "headline_size": 104,
+}
+FEATURE = {
+    "device": False,
+    "capture": "home",
+    "offset": 133,
+    "bottom": 2400,
+    "promise_en": "Name the symptoms, see the pattern, ask for the right help",
+    "promise_ar": "سجّلي الأعراض واعرفي النمط واطلبي المساعدة الصحيحة",
+    "sub_en": "A fortnight of entries, the days that were worst, and the questions to ask",
+    "sub_ar": "أسبوعان من التسجيل، وأصعب الأيام، والأسئلة التي تسألينها",
+}
