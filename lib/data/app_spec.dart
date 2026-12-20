@@ -3,15 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../spec.dart';
 
 const AppSpec spec = AppSpec(
-  strings: {
-    'start_here_f': ['Start here', 'ابدئي من هنا'],
-    'pick_date_f': ['Set the start date', 'حددي تاريخ البداية'],
-    'example_clear_f': ['Clear the example', 'امسحي المثال'],
-    'add_entry_f': ['Add entry', 'أضيفي تسجيلاً'],
-    'read_more_f': ['Read more', 'اقرئي المزيد'],
-    'share_report_f': ['Share summary', 'شاركي الملخص'],
-    'open_source_f': ['Open source', 'افتحي المصدر'],
-  },
   id: 'menopausetracker',
   packageId: 'com.roidnet.menopausetracker',
   nameEn: 'Menopause Symptom Tracker',
@@ -24,21 +15,11 @@ const AppSpec spec = AppSpec(
   hasSignature: true,
   hasSound: false,
   hasMedicines: false,
-  hasPatterns: false,
-  hasTrends: true,
-  trendCountKey: 'flushes',
-  trendTagKey: 'note',
-  trendSideKeys: [
-    'sleep',
-    'mood',
-  ],
-  trendTitleEn: 'Fortnight trend',
-  trendTitleAr: 'اتجاه الأسبوعين',
+  feminine: true,
   proHeadlineEn: 'No ads, and one page for the GP.',
   proHeadlineAr: 'بلا إعلانات، وصفحة واحدة للطبيب.',
   sheetIntroEn: 'Your symptom scores week by week, and what changed.',
   sheetIntroAr: 'درجات أعراضك أسبوعاً بأسبوع، وما تغير.',
-  feminine: true,
   proBenefitsEn: [
     'Your symptom scores over time on one sheet',
     'The full record, not only this month',
@@ -51,6 +32,21 @@ const AppSpec spec = AppSpec(
   signatureTitleAr: 'آخر ثلاثين يوماً',
   reportTitleEn: 'Symptom record',
   reportTitleAr: 'سجل الأعراض',
+  strings: {
+    'start_here_f': ['Start here', 'ابدئي من هنا'],
+    'pick_date_f': ['Set the start date', 'حددي تاريخ البداية'],
+    'example_clear_f': ['Clear the example', 'امسحي المثال'],
+    'add_entry_f': ['Add entry', 'أضيفي تسجيلاً'],
+    'read_more_f': ['Read more', 'اقرئي المزيد'],
+    'share_report_f': ['Share summary', 'شاركي الملخص'],
+    'open_source_f': ['Open source', 'افتحي المصدر'],
+  },
+  hasTrends: true,
+  trendCountKey: 'flushes',
+  trendTagKey: 'note',
+  trendSideKeys: ['sleep', 'mood'],
+  trendTitleEn: 'Fortnight trend',
+  trendTitleAr: 'اتجاه الأسبوعين',
   sections: [
     Section(
       id: 'what',

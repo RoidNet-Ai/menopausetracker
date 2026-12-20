@@ -75,7 +75,6 @@ class Choice {
   final String value;
   final String labelEn;
   final String labelAr;
-
   String label(String lang) => lang == 'ar' ? labelAr : labelEn;
 }
 
@@ -84,34 +83,33 @@ class LogField {
     required this.key,
     required this.labelEn,
     required this.labelAr,
+    this.cardLabelEn = '',
+    this.cardLabelAr = '',
     this.kind = FieldKind.scale,
     this.choices = const [],
     this.min = 1,
     this.max = 10,
-    this.cardLabelEn = '',
-    this.cardLabelAr = '',
   });
   final String key;
   final String labelEn;
   final String labelAr;
 
-  /// The label for a card of averages over weeks, when the day's own label
-  /// would promise the wrong thing: "Hot flushes today" over a four-week
-  /// average is untrue. Empty means the day's label is used as it is.
+  /// The heading a card of this field's averages carries, where the day's label
+  /// would promise the wrong thing: "Hot flushes per day" over a weekly average,
+  /// not "Hot flushes today". Empty means the day's label is used as it is.
   final String cardLabelEn;
   final String cardLabelAr;
-
-  String cardLabel(String lang) {
-    final text = lang == 'ar' ? cardLabelAr : cardLabelEn;
-    return text.isEmpty ? (lang == 'ar' ? labelAr : labelEn) : text;
-  }
-
   final FieldKind kind;
   final List<Choice> choices;
   final int min;
   final int max;
 
   String label(String lang) => lang == 'ar' ? labelAr : labelEn;
+
+  String cardLabel(String lang) {
+    final text = lang == 'ar' ? cardLabelAr : cardLabelEn;
+    return text.isEmpty ? label(lang) : text;
+  }
 }
 
 class FoodEntry {
@@ -124,6 +122,7 @@ class FoodEntry {
     this.portionEn = '',
     this.portionAr = '',
     this.sourceName = '',
+    this.sourceNameAr = '',
     this.sourceUrl = '',
   });
 
@@ -140,13 +139,17 @@ class FoodEntry {
   final String portionEn;
   final String portionAr;
 
-  /// The source the portion comes from: named, with the page it was read from.
+  /// The source the portion came from, named in both languages: an Arabic page
+  /// that prints the English name cannot be checked by the person reading it.
   final String sourceName;
+  final String sourceNameAr;
   final String sourceUrl;
 
   String name(String lang) => lang == 'ar' ? nameAr : nameEn;
   String note(String lang) => lang == 'ar' ? noteAr : noteEn;
   String portion(String lang) => lang == 'ar' ? portionAr : portionEn;
+  String source(String lang) =>
+      lang == 'ar' && sourceNameAr.isNotEmpty ? sourceNameAr : sourceName;
   bool get hasPortion => portionEn.isNotEmpty || portionAr.isNotEmpty;
 }
 
@@ -170,7 +173,7 @@ class AppSpec {
     this.redFlags = const [],
     this.reportTitleEn = 'Summary',
     this.hasSignature = false,
-    this.strings = const {},
+this.hasPatterns = false,
     this.signatureTitleEn = '',
     this.signatureTitleAr = '',
     this.reportTitleAr = 'الملخص',
@@ -179,13 +182,6 @@ class AppSpec {
     this.foodTitleAr = '',
     this.hasSound = false,
     this.hasMedicines = false,
-    this.hasPatterns = false,
-    this.hasTrends = false,
-    this.trendCountKey = '',
-    this.trendTagKey = '',
-    this.trendSideKeys = const [],
-    this.trendTitleEn = '',
-    this.trendTitleAr = '',
     this.proHeadlineEn = '',
     this.proHeadlineAr = '',
     this.proBenefitsEn = const [],
@@ -193,6 +189,14 @@ class AppSpec {
     this.sheetIntroEn = '',
     this.sheetIntroAr = '',
     this.feminine = false,
+    this.shortLabels = const {},
+    this.hasTrends = false,
+    this.trendCountKey = '',
+    this.trendTagKey = '',
+    this.trendSideKeys = const [],
+    this.trendTitleEn = '',
+    this.trendTitleAr = '',
+    this.strings = const {},
   });
 
   final String id;
@@ -213,10 +217,7 @@ class AppSpec {
   final String disclaimerAr;
   final bool hasSignature;
 
-  /// Chrome this app adds to the shared table, key -> [en, ar]. Ported from the
-  /// engine's kit for the feminine twins, which no longer live in the table
-  /// every app carries.
-  final Map<String, List<String>> strings;
+final bool hasPatterns;
   final String signatureTitleEn;
   final String signatureTitleAr;
   final String reportTitleEn;
@@ -226,20 +227,6 @@ class AppSpec {
   final String foodTitleAr;
   final bool hasSound;
   final bool hasMedicines;
-
-  /// True for the apps whose log carries a scored symptom and a food, and so
-  /// can rank the foods logged on the worse days.
-  final bool hasPatterns;
-
-  /// True for the apps whose log carries a counted symptom and a note, and so
-  /// can draw a fortnight trend of the count and rank the notes written on the
-  /// worse days.
-  final bool hasTrends;
-  final String trendCountKey;
-  final String trendTagKey;
-  final List<String> trendSideKeys;
-  final String trendTitleEn;
-  final String trendTitleAr;
 
   /// What Pro is for this app, in this app's own terms, and the one line the
   /// appointment sheet opens with. Both come from the spec, so the paywall and
@@ -254,6 +241,30 @@ class AppSpec {
   /// The app addresses a woman: postpartum recovery and the menopause tracker.
   /// Every Arabic imperative in the shared chrome follows it.
   final bool feminine;
+
+  /// Column headings shorter than the log form's labels, keyed by field key:
+  /// `{'pelvic': ['Pelvic sets', 'مجموعات قاع الحوض']}`. The form has a whole
+  /// row per field and can afford the long label; a table column has the width
+  /// of its widest word. It lives in the spec because the words belong to one
+  /// app, and a shared file holding them is how one app's label shipped to ten.
+  final Map<String, List<String>> shortLabels;
+
+  /// The fortnight trend: the log field the app counts, the free-text field it
+  /// reads back on the worse days, and the other fields shown beside the count.
+  /// The page is shared; which numbers it draws is this app's answer, so the
+  /// keys come from the spec and a screen with no keys is not offered at all.
+  final bool hasTrends;
+  final String trendCountKey;
+  final String trendTagKey;
+  final List<String> trendSideKeys;
+  final String trendTitleEn;
+  final String trendTitleAr;
+
+  /// Chrome this app adds to the shared table, key -> [en, ar]. It exists for the
+  /// feminine twins: ابدئي من هنا is not a subject word, but it belongs to the two
+  /// apps that address a woman, and a shared table carrying it puts one app's
+  /// register in every other app's bundle.
+  final Map<String, List<String>> strings;
 
   String foodTitle(String lang) => lang == 'ar' ? foodTitleAr : foodTitleEn;
 
