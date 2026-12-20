@@ -38,8 +38,8 @@ const AppSpec spec = AppSpec(
     'درجات أعراضك عبر الوقت في ورقة واحدة',
     'السجل كاملاً، لا هذا الشهر فقط',
   ],
-  signatureTitleEn: 'Flush calendar',
-  signatureTitleAr: 'تقويم الهبات',
+  signatureTitleEn: 'Your last thirty days',
+  signatureTitleAr: 'آخر ثلاثين يوماً',
   reportTitleEn: 'Symptom record',
   reportTitleAr: 'سجل الأعراض',
   sections: [
