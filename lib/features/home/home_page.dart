@@ -44,8 +44,11 @@ class HomePage extends StatelessWidget {
     final total = spec.stepCount;
     return Scaffold(
       appBar: AppBar(
-        title: Text(spec.name(lang)),
-        actions: [
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(spec.name(lang)),
+        ),        actions: [
           IconButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => SettingsPage(state: state)),
