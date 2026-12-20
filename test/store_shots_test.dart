@@ -203,26 +203,43 @@ void main() {
       await pumpPage(HomePage(state: state));
       await shot('home');
 
-      await pumpPage(LogPage(state: state));
-      // The form opens blank, and a blank form is a half-empty screen. Filled
-      // here the way a person would fill it: seven flushes, sleep and mood
-      // tapped in on their sliders, and the trigger written down.
-      await tester.enterText(find.byType(TextFormField).first, '7');
-      await tester.pump();
-      final sliders = find.byType(Slider);
-      const targets = [0.5, 0.6, 0.4];
-      for (var i = 0; i < sliders.evaluate().length && i < targets.length; i++) {
-        final r = tester.getRect(sliders.at(i));
-        await tester.tapAt(Offset(r.left + r.width * targets[i], r.center.dy));
+      // The form opens blank, and a blank form is a half-empty screen. Values
+      // are seeded through each slider's own onChanged, never by tapping a
+      // position: a slider mirrors in RTL, so a tap at 60% of its width is one
+      // number in English and a different one in Arabic, and the frame then
+      // shows a record nobody entered. The seeded value is asserted back off
+      // the widget, so a mirrored or reordered field fails the run instead of
+      // reaching a screenshot.
+      Future<void> fillForm(int flushes, int sleep, int mood, int joints) async {
+        await tester.enterText(find.byType(TextFormField).first, '$flushes');
         await tester.pump();
+        final sliders = find.byType(Slider);
+        final targets = <int>[sleep, mood, joints];
+        for (var i = 0; i < targets.length && i < sliders.evaluate().length; i++) {
+          tester.widget<Slider>(sliders.at(i)).onChanged!(targets[i].toDouble());
+          await tester.pump();
+        }
+        for (var i = 0; i < targets.length && i < sliders.evaluate().length; i++) {
+          expect(tester.widget<Slider>(sliders.at(i)).value, targets[i].toDouble(),
+              reason: 'slider $i holds the value it was seeded with');
+        }
+        await tester.enterText(find.byType(TextField).at(1),
+            arabic ? 'قهوة بعد الرابعة.' : 'Coffee after four.');
+        await tester.enterText(find.byType(TextField).last,
+            arabic ? 'ليلة سيئة بعدها.' : 'A bad night after it.');
+        await tester.pump(const Duration(milliseconds: 300));
+        drain();
       }
-      await tester.enterText(find.byType(TextField).at(1),
-          arabic ? 'قهوة بعد الرابعة.' : 'Coffee after four.');
-      await tester.enterText(find.byType(TextField).last,
-          arabic ? 'ليلة سيئة بعدها.' : 'A bad night after it.');
-      await tester.pump(const Duration(milliseconds: 300));
-      drain();
+
+      await pumpPage(LogPage(state: state));
+      await fillForm(7, 5, 6, 4);
       await shot('log');
+
+      // One record with a different number in every field, so a reviewer can
+      // read the pairing off the screen: flushes 1, sleep 2, mood 3, joints 4.
+      await pumpPage(LogPage(state: state));
+      await fillForm(1, 2, 3, 4);
+      await shot('formcheck');
       // The form opens empty for a new entry; the fortnight behind it is the
       // part that shows the app doing its job, so a second frame carries the
       // history rather than a row of zeroes.
