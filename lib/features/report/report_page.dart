@@ -32,7 +32,7 @@ class ReportPage extends StatelessWidget {
     final logged = summary.where((item) => item.daysLogged > 0).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(spec.reportTitle(lang))),
+      appBar: AppBar(title: Text(spec.reportTitle(lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [

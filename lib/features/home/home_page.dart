@@ -194,7 +194,7 @@ class HomePage extends StatelessWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.menu_book_outlined),
-                  title: Text(t('guide', lang)),
+                  title: Text(t('guide', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => GuidePage(state: state)),
@@ -212,14 +212,14 @@ class HomePage extends StatelessWidget {
                 if (spec.hasSound && openSound != null)
                   ListTile(
                     leading: const Icon(Icons.graphic_eq),
-                    title: Text(lang == 'ar' ? 'أصوات' : 'Sounds'),
+                    title: Text(lang == 'ar' ? 'أصوات' : 'Sounds', maxLines: 2, overflow: TextOverflow.ellipsis),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => openSound!(context),
                   ),
                 if (spec.foods.isNotEmpty)
                   ListTile(
                     leading: const Icon(Icons.local_dining_outlined),
-                    title: Text(spec.foodTitle(lang)),
+                    title: Text(spec.foodTitle(lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => FoodsPage(state: state)),
@@ -228,7 +228,7 @@ class HomePage extends StatelessWidget {
                 if (spec.logFields.isNotEmpty)
                   ListTile(
                     leading: const Icon(Icons.edit_note_outlined),
-                    title: Text(t('log', lang)),
+                    title: Text(t('log', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => LogPage(state: state)),
@@ -237,7 +237,7 @@ class HomePage extends StatelessWidget {
                 if (spec.logFields.isNotEmpty)
                   ListTile(
                     leading: const Icon(Icons.summarize_outlined),
-                    title: Text(spec.reportTitle(lang)),
+                    title: Text(spec.reportTitle(lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => ReportPage(state: state)),
@@ -245,7 +245,7 @@ class HomePage extends StatelessWidget {
                   ),
                 ListTile(
                   leading: const Icon(Icons.info_outline),
-                  title: Text(t('about', lang)),
+                  title: Text(t('about', lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => AboutPage(state: state)),
@@ -260,7 +260,7 @@ class HomePage extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
                 child: ListTile(
-                  title: Text(section.title(lang)),
+                  title: Text(section.title(lang), maxLines: 2, overflow: TextOverflow.ellipsis),
                   subtitle: Text(
                     section.subtitle(lang).isEmpty
                         ? '${lat(section.items.length)} ${t('items', lang)}'
@@ -294,7 +294,7 @@ class _RedFlagPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t('red_flags', lang))),
+      appBar: AppBar(title: Text(t('red_flags', lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -426,8 +426,8 @@ class _WeekCard extends StatelessWidget {
                 controlAffinity: ListTileControlAffinity.leading,
                 value: false,
                 onChanged: (_) => state.toggleStep('w${weekIndex}s$nextIndex'),
-                title: Text(week.steps[nextIndex].title(lang)),
-                subtitle: Text(lang == 'ar' ? 'خطوة اليوم' : "Today's step"),
+                title: Text(week.steps[nextIndex].title(lang), maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: Text(lang == 'ar' ? 'خطوة اليوم' : "Today's step", maxLines: 2, overflow: TextOverflow.ellipsis),
               ),
           ],
         ),
