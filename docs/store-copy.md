@@ -74,3 +74,14 @@ Privacy policy required before upload.
     EN  Record flushes, sleep and mood, and read what the guidance actually says about HRT, without the scare stories.
     AR  سجّل الهبّات والنوم والمزاج، واقرأ ما تقوله الإرشادات فعلاً عن العلاج الهرموني، بعيداً عن قصص التخويف.
 
+## Links both stores require on the listing
+
+The per-app pages, not the fleet page: a listing must point at a page that
+names the app and its package. The fleet page carries the same text and the
+list of every app, and it is what the per-app page points to at the end.
+
+    EN  Privacy policy: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/menopausetracker/privacy/en/
+        Terms of use:   https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/menopausetracker/terms/en/
+
+    AR  سياسة الخصوصية: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/menopausetracker/privacy/ar/
+        شروط الاستخدام: https://roidnet-ai.github.io/roidnet-dashboard/legal/apps/menopausetracker/terms/ar/
