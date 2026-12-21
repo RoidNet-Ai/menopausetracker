@@ -66,3 +66,11 @@ Contains ads: yes, one banner, non-personalised (no profile, no tracking).
 In-app purchases: yes, one lifetime product (Pro) that removes the ads and opens the appointment sheet.
 Tracking: no. ATT prompt: none, because nothing is tracked across apps or sites.
 Privacy policy required before upload.
+
+## App Store: promotional text
+
+### Promotional text (limit 170, changeable without a new build)
+
+    EN  Record flushes, sleep and mood, and read what the guidance actually says about HRT, without the scare stories.
+    AR  سجّل الهبّات والنوم والمزاج، واقرأ ما تقوله الإرشادات فعلاً عن العلاج الهرموني، بعيداً عن قصص التخويف.
+
