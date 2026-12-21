@@ -1,4 +1,4 @@
-# Arabic notes - Menopause Symptom Tracker
+# Arabic notes - Menopause &amp; Perimenopause Log
 
 Read this before adding or changing an Arabic string in this app.
 

@@ -3,7 +3,7 @@
          and reads the store. Nothing the person logs leaves the device. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Menopause Symptom Tracker"
+        android:label="Menopause Log"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

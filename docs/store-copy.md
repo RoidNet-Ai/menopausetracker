@@ -1,17 +1,17 @@
-# Store copy: Menopause Symptom Tracker
+# Store copy: Menopause &amp; Perimenopause Log
 
 Copy is final for both stores. Nothing here is uploaded: the repo only holds the text.
 
 ## English
 
-- App name (25 chars): Menopause Symptom Tracker
+- App name (25 chars): Menopause &amp; Perimenopause Log
 - App Store subtitle (23 chars): Flushes, sleep and mood
 - Play short description (80 chars): Record flushes, sleep and mood, and understand what the guidance says about HRT.
 - Keywords: menopause symptoms, perimenopause, menopause tracker, hot flushes, hrt, menopause app
 
 Full description:
 
-Menopause Symptom Tracker is a record and a plain-language guide to what the guidance actually says.
+Menopause &amp; Perimenopause Log is a record and a plain-language guide to what the guidance actually says.
 
 It starts with what is happening: perimenopause is the years of change before the last period, menopause is twelve months after it, and over 45 the diagnosis is clinical rather than a hormone blood test.
 
@@ -27,14 +27,14 @@ This app records symptoms and explains published guidance. It is not a medical d
 
 ## Arabic
 
-- App name (18 chars): سجل أعراض سن اليأس
+- App name (18 chars): سجل سن اليأس وانقطاع الطمث
 - App Store subtitle (15 chars): هبات ونوم ومزاج
 - Play short description (74 chars): سجلي الهبات والنوم والمزاج وافهمي ما تقوله الإرشادات عن الهرمونات البديلة.
 - Keywords: سن اليأس, أعراض سن اليأس, الهبات الساخنة, الهرمونات البديلة, سن الأمان
 
 Full description:
 
-سجل أعراض سن اليأس سجل ودليل بلغة واضحة لما تقوله الإرشادات فعلاً.
+سجل سن اليأس وانقطاع الطمث سجل ودليل بلغة واضحة لما تقوله الإرشادات فعلاً.
 
 يبدأ بما يحدث: سن اليأس المبكر هو سنوات التغير قبل آخر دورة وسن اليأس بعد اثني عشر شهراً منها، وبعد 45 يكون التشخيص سريرياً لا بتحليل هرمونات.
 
