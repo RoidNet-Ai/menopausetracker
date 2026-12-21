@@ -47,7 +47,7 @@ FRAMES = [
     dict(
         capture="home",
         offset={"apple": (133, 138), "play": (133, 138)},
-        bottom={"apple": (2280, 2245), "play": (1770, 1726)},
+        bottom={"apple": (2280, 2245), "play": (1801, 1749)},
         cap_en="A fortnight of entries on one calendar",
         cap_ar="أسبوعان من التسجيل في تقويم واحد",
     ),
@@ -70,7 +70,7 @@ FRAMES = [
         capture="home_b",
         stores=("play",),
         offset={"play": (132, 138)},
-        bottom={"play": (1570, 1750)},
+        bottom={"play": (1570, 1787)},
         cap_en="The program, the guide and the report, one tap from the diary",
         cap_ar="البرنامج والدليل والتقرير، على بعد لمسة من السجل",
     ),
