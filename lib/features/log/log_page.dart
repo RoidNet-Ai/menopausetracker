@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/digits.dart';
@@ -34,7 +35,7 @@ class _LogPageState extends State<LogPage> {
 
   Future<void> _save() async {
     final entry = LogEntry(
-      date: DateTime.now(),
+      date: clock.now(),
       values: Map<String, Object?>.from(_values),
       note: _note.text.trim(),
     );

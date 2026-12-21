@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -20,7 +21,7 @@ class ReportPage extends StatelessWidget {
     final lang = state.lang;
     final ar = lang == 'ar';
     final scheme = Theme.of(context).colorScheme;
-    final now = DateTime.now();
+    final now = clock.now();
     final entries = state.entries;
     final summary = summariseSymptoms(entries, now: now);
     final lines = visitSummaryLines(

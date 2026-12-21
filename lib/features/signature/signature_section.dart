@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/digits.dart';
@@ -13,7 +14,7 @@ class SignatureSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = state.lang;
-    final today = DateTime.now();
+    final today = clock.now();
     final counts = <String, int>{};
     for (final entry in state.displayEntries) {
       final key = '${entry.date.year}-${entry.date.month}-${entry.date.day}';

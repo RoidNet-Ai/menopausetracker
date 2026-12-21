@@ -16,6 +16,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +36,21 @@ import 'package:menopausetracker/features/program/program_page.dart';
 import 'package:menopausetracker/features/report/report_page.dart';
 import 'package:menopausetracker/features/trends/trends_page.dart';
 
+/// The instant every frame is drawn at: the day the set was shot. These screens
+/// print dates and countdowns, so a capture taken on the wall clock asserts that
+/// day - a countdown moves a day per day and the frame goes red with no commit
+/// to blame. The harness pins the clock here; lib/ reads it through clock.now().
+final DateTime kShotAt = DateTime.utc(2026, 12, 21, 9, 30);
+
+/// A capture test with the clock frozen at [kShotAt] for the whole body, so
+/// every date on every frame comes from the pin and not from the runner.
+void shotTest(String description, Future<void> Function(WidgetTester tester) body,
+    {Timeout? timeout}) {
+  testWidgets(description,
+      (tester) => withClock(Clock.fixed(kShotAt), () => body(tester)),
+      timeout: timeout);
+}
+
 const bool _captureMode = bool.fromEnvironment('CAPTURE_MODE');
 String? _skipReason;
 String captureDir() => 'store/captures';
@@ -44,7 +60,7 @@ String captureDir() => 'store/captures';
 /// rise in the middle and settle; sleep and mood move against them; the note
 /// names a trigger on the days the flush count is highest.
 List<Map<String, Object?>> _entries(String lang, [int? keep]) {
-  final today = DateTime.now();
+  final today = clock.now();
   const flushes = [4, 5, 7, 9, 8, 6, 5, 4, 3, 3, 4, 6, 8, 7, 5, 4];
   const sleep = [7, 6, 5, 4, 4, 5, 6, 7, 8, 8, 7, 6, 4, 5, 6, 7];
   const mood = [8, 7, 6, 5, 5, 6, 7, 8, 8, 9, 8, 7, 5, 6, 7, 8];
@@ -142,7 +158,7 @@ void main() {
 
   for (final arabic in [false, true]) {
     final lang = arabic ? 'ar' : 'en';
-    testWidgets('capture $lang', (tester) async {
+    shotTest('capture $lang', (tester) async {
       if (_skipReason != null) {
         markTestSkipped(_skipReason!);
         return;
