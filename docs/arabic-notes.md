@@ -53,3 +53,29 @@ Latin letters inside Arabic, the same thing called two names - and every string
 that failed a check was read against its English before it changed; those are
 the ones in the sections above. The rest of the pair set, and every string
 outside it, was not read by a reader.
+
+## Second pass, 21 December 2026: all 314 pairs read side by side
+
+The first pass read about 70 pairs. This pass read every named En/Ar pair in
+`app_spec.dart` (314) as two tellings of one thing.
+
+Strings changed: 9. 8 defects, 1 polish. All in the Arabic; the English was
+sound and its numbers were checked against the guidance figures already in it.
+
+By shape:
+- the app's own second name for a thing: 3, all HRT written as الهرمونات where
+  the glossary says العلاج الهرموني (body 8, the calf-swelling red flag, the
+  risk-numbers body)
+- a dropped word that leaves the sentence incomplete: 2 - «حيث لا يناسب
+  الهرموني» for "where HRT is unsuitable", and «الإرشاد نفسه قبل انقطاع الطمث»
+  for "the same guideline as before", which reads as the guidance that applies
+  before menopause rather than the one that does not change after it
+- grammar: 3 - a missing في in «الاستيقاظ الثالثة فجراً» ("waking at three"),
+  «والإرشاد صريح» against the plural used everywhere else, and «السجل كاملاً»
+- polish: 1
+
+Not read: the shared chrome table and the inline screen strings of this app
+were not read in this pass - only `app_spec.dart`. The Trends title «اتجاه
+الأسبوعين» was left as it is: اتجاه is the right word for a trend in a chart,
+even though the ibsdiary tile labelled "Trends" was a bare «الاتجاه» and was
+changed there.
