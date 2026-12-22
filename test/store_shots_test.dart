@@ -301,10 +301,17 @@ void main() {
       // this page can only end inside the list. On a taller surface the whole
       // page lays out in one image and the paper under the disclaimer is there
       // to cut in, which is what the frame needs at App Store height.
-      tester.view.physicalSize = const Size(390 * 3, 1100 * 3);
+      // The taller canvas is a phone need: at 844 dp this page has no band wide
+      // enough to cut in. A tablet surface keeps its own canvas instead - 1032 x 1376
+      // is the iPad card's shape, and a 1100 dp height at 1032 wide is not, so the
+      // capture would be a phone-shaped image in a tablet slot.
+      tester.view.physicalSize = layout.suffix == '_tablet'
+          ? Size(layout.width * layout.ratio, layout.height * layout.ratio)
+          : const Size(390 * 3, 1100 * 3);
       await pumpPage(ReportPage(state: state));
       await shot('report_tall');
-      tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+      tester.view.physicalSize =
+          Size(layout.width * layout.ratio, layout.height * layout.ratio);
 
       await pumpPage(GuidePage(state: state));
       await shot('guide');
