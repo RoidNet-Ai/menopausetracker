@@ -8,6 +8,12 @@ import '../../data/app_spec.dart';
 /// A searchable food list: one row per food, its FODMAP group, and the portion
 /// note that makes it useful in a kitchen. Built for a phone held in one hand
 /// at a shop shelf, so search sits at the top and nothing else competes.
+///
+/// It ships no food list. `spec.foods` is empty in this app, so the page draws
+/// "0 foods" over "Nothing found", and home's isNotEmpty guard keeps it off the
+/// quick actions. The screen stays because the subject is right for this app and
+/// only the data is missing: it returns to home and to the store set when a
+/// sourced FODMAP list lands, and the capture test stops pumping it until then.
 class FoodsPage extends StatefulWidget {
   const FoodsPage({super.key, required this.state});
 
