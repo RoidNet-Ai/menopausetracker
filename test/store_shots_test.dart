@@ -156,9 +156,26 @@ void main() {
     await _loadFonts();
   });
 
-  for (final arabic in [false, true]) {
+  // Two surfaces. The iPad frame needs a capture laid out at tablet width: a phone
+  // capture scaled up is a different composition, not a bigger one. The tablet canvas
+  // is 1032 x 1376 logical - 2064 x 2752 at ratio 2, which is the App Store iPad
+  // 13-inch slot's own shape. A capture that is the phone's height at tablet width is
+  // a landscape image in a portrait card.
+  const layouts = [
+    (suffix: '', width: 390.0, height: 844.0, ratio: 3.0),
+    (suffix: '_tablet', width: 1032.0, height: 1376.0, ratio: 2.0),
+  ];
+  final surfaces = [
+    for (final layout in layouts)
+      for (final arabic in [false, true]) (layout, arabic),
+  ];
+  for (final (layout, arabic) in surfaces) {
+    // The language the app is asked for and the prefix its files carry are two
+    // different strings: 'ar_tablet' is not a locale, and seeding the app with one
+    // draws its default language inside an RTL layout.
     final lang = arabic ? 'ar' : 'en';
-    shotTest('capture $lang', (tester) async {
+    final prefix = lang + layout.suffix;
+    shotTest('capture $prefix', (tester) async {
       if (_skipReason != null) {
         markTestSkipped(_skipReason!);
         return;
@@ -168,8 +185,9 @@ void main() {
       debugDisableShadows = false;
       addTearDown(() => debugDisableShadows = true);
 
-      tester.view.physicalSize = const Size(390 * 3, 844 * 3);
-      tester.view.devicePixelRatio = 3;
+      tester.view.physicalSize =
+          Size(layout.width * layout.ratio, layout.height * layout.ratio);
+      tester.view.devicePixelRatio = layout.ratio;
       addTearDown(tester.view.reset);
 
       final state = await _boot(lang);
@@ -189,9 +207,9 @@ void main() {
         final boundary =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         await tester.runAsync(() async {
-          final image = await boundary.toImage(pixelRatio: 3.0);
+          final image = await boundary.toImage(pixelRatio: layout.ratio);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('${captureDir()}/${lang}_$name.png')
+          File('${captureDir()}/${prefix}_$name.png')
               .writeAsBytesSync(bytes!.buffer.asUint8List());
           image.dispose();
         });
