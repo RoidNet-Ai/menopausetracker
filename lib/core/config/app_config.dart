@@ -4,7 +4,7 @@ class AppConfig {
 
   static const String packageName = 'com.roidnet.menopausetracker';
   static const String packageSuffix = 'menopausetracker';
-  static const String appNameEn = 'Menopause &amp; Perimenopause Log';
+  static const String appNameEn = 'Menopause & Perimenopause Log';
   static const String appNameAr = 'سجل سن اليأس وانقطاع الطمث';
   static const String developerName = 'RoidNet';
 

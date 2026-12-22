@@ -5,7 +5,7 @@ import '../spec.dart';
 const AppSpec spec = AppSpec(
   id: 'menopausetracker',
   packageId: 'com.roidnet.menopausetracker',
-  nameEn: 'Menopause &amp; Perimenopause Log',
+  nameEn: 'Menopause & Perimenopause Log',
   nameAr: 'سجل سن اليأس وانقطاع الطمث',
   taglineEn: 'Name the symptoms, see the pattern, ask for the right help',
   taglineAr: 'سجّلي الأعراض واعرفي النمط واطلبي المساعدة الصحيحة',

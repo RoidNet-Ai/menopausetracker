@@ -1,4 +1,4 @@
-# Arabic notes - Menopause &amp; Perimenopause Log
+# Arabic notes - Menopause & Perimenopause Log
 
 Read this before adding or changing an Arabic string in this app.
 

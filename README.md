@@ -3,7 +3,7 @@
 Menopause and perimenopause symptom tracker with the NICE guidance explained, HRT basics, and a symptom record for the doctor.
 
 - Package: `com.roidnet.menopausetracker`
-- Name: Menopause &amp; Perimenopause Log / سجل سن اليأس وانقطاع الطمث
+- Name: Menopause & Perimenopause Log / سجل سن اليأس وانقطاع الطمث
 - Content: 79 guide entries in English and Arabic, 15 sections, 8 programme weeks, 5 log fields.
 - Languages: English and Arabic, full RTL, Latin digits.
 - Storage: on device only (shared_preferences). No account, no network calls, no analytics, no ads.

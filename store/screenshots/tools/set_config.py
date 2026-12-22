@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The Menopause &amp; Perimenopause Log store set, frame by frame.
+"""The Menopause & Perimenopause Log store set, frame by frame.
 
 Every frame is a real capture from store/captures, written by the app's own
 widget test (test/store_shots_test.dart) at the head named in captures_commit.
@@ -29,7 +29,7 @@ against it, and a note on the two worst days.
 """
 
 APP = {
-    "name_en": "Menopause &amp; Perimenopause Log",
+    "name_en": "Menopause & Perimenopause Log",
     "name_ar": "سجل سن اليأس وانقطاع الطمث",
     "palette": dict(primary="#8A5A44", paper="#F7F8FA", accent="#C08A6E", ink="#1C1913"),
     "motif": "chart",
