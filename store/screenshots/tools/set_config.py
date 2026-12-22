@@ -116,6 +116,43 @@ FRAMES = [
     ),
 ]
 
+# The tablet set: the same screens as the App Store set, on the 3:4 card. Every
+# offset and bottom below was measured on this app's own 3096 x 4128 tablet
+# captures, not carried over from the phone crops - the tablet layout puts the
+# same content at different rows, and the card is a different height. Each cut
+# sits in a blank band of at least 13 rows, the same rule the phone crops use.
+IPAD_FRAMES = [
+    dict(
+        capture="home",
+        offset=(112, 117),
+        bottom=(2739, 2739),
+        cap_en="A fortnight of entries on one calendar",
+        cap_ar="أسبوعان من التسجيل في تقويم واحد",
+    ),
+    dict(
+        capture="log",
+        offset=(107, 109),
+        bottom=(2597, 2597),
+        cap_en="Every entry kept, so the pattern is there to read",
+        cap_ar="كل ما سجّلتيه محفوظ، والنمط واضح للقراءة",
+    ),
+    dict(
+        capture="trends",
+        offset=(110, 109),
+        bottom=(2389, 2497),
+        cap_en="The fortnight on one chart, and the days that were worst",
+        cap_ar="الأسبوعان في رسم واحد، وأصعب الأيام مسمّاة",
+    ),
+    dict(
+        capture="guide",
+        offset=(98, 105),
+        bottom=(2663, 2663),
+        cap_en="What the guidance actually says, section by section",
+        cap_ar="ما تقوله الإرشادات فعلاً، قسماً بقسم",
+    ),
+]
+
+
 SEARCH = {
     # The graphic's phone is 1926 canvas rows tall and phone_top 870 puts its
     # bottom exactly on the canvas edge, so the visible window is the crop
