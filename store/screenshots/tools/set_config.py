@@ -121,6 +121,12 @@ FRAMES = [
 # captures, not carried over from the phone crops - the tablet layout puts the
 # same content at different rows, and the card is a different height. Each cut
 # sits in a blank band of at least 13 rows, the same rule the phone crops use.
+# The tablet set, cut from the tablet captures the app's harness writes at
+# 2064 x 2752. The report screen is not here: on the tablet card its metric
+# cards and the questions list have no pair of clean bands to cut on, which is
+# the same reason it ships on Play only. The gap is named rather than left to be
+# noticed - if the report card's layout changes, re-measure it before adding a
+# frame.
 IPAD_FRAMES = [
     dict(
         capture="home",
