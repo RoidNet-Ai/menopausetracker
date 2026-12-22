@@ -26,7 +26,7 @@ const AppSpec spec = AppSpec(
   ],
   proBenefitsAr: [
     'درجات أعراضك عبر الوقت في ورقة واحدة',
-    'السجل كاملاً، لا هذا الشهر فقط',
+    'السجل كامل، لا هذا الشهر فقط',
   ],
   signatureTitleEn: 'Your last thirty days',
   signatureTitleAr: 'آخر ثلاثين يوماً',
@@ -73,7 +73,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'Under 45, testing is different',
           titleAr: 'تحت 45 يختلف الأمر',
           bodyEn: 'Early menopause and premature ovarian insufficiency need investigation, and the guidance is explicit about it.',
-          bodyAr: 'سن اليأس المبكر والقصور المبيضي المبكر يحتاجان فحصاً والإرشاد صريح في ذلك.',
+          bodyAr: 'سن اليأس المبكر والقصور المبيضي المبكر يحتاجان فحصاً والإرشادات صريحة في ذلك.',
           source: Source('NICE NG23', 'https://www.nice.org.uk/guidance/ng23'),
         ),
         Item(
@@ -117,14 +117,14 @@ const AppSpec spec = AppSpec(
           titleEn: 'Sleep, which is usually the flushes',
           titleAr: 'النوم وهو غالباً الهبات',
           bodyEn: 'Waking at three in the morning is often a flush you did not notice. Treating the flush treats the sleep.',
-          bodyAr: 'الاستيقاظ الثالثة فجراً كثيراً ما يكون هبة لم تلاحظيها. علاج الهبة يعالج النوم.',
+          bodyAr: 'الاستيقاظ في الثالثة فجراً كثيراً ما يكون هبة لم تلاحظيها. علاج الهبة يعالج النوم.',
           source: Source('NHS: menopause and sleep', 'https://www.nhs.uk/conditions/menopause/'),
         ),
         Item(
           titleEn: 'Mood and anxiety',
           titleAr: 'المزاج والقلق',
           bodyEn: 'Low mood and new anxiety are common and are not a character change. CBT and HRT both have evidence, depending on the picture.',
-          bodyAr: 'انخفاض المزاج والقلق الجديد شائعان وليسا تغيراً في الشخصية. العلاج المعرفي السلوكي والهرمونات لهما دليل بحسب الصورة.',
+          bodyAr: 'انخفاض المزاج والقلق الجديد شائعان وليسا تغيراً في الشخصية. العلاج المعرفي السلوكي والعلاج الهرموني لهما دليل بحسب الصورة.',
           source: Source('NICE NG23', 'https://www.nice.org.uk/guidance/ng23'),
         ),
         Item(
@@ -423,14 +423,14 @@ const AppSpec spec = AppSpec(
           titleEn: '150 minutes of moderate movement a week',
           titleAr: '150 دقيقة حركة معتدلة أسبوعياً',
           bodyEn: 'The same guideline as before, and it does not change after menopause. Two of those sessions can be the strength work, which counts.',
-          bodyAr: 'الإرشاد نفسه قبل انقطاع الطمث ولا يتغير بعده. جلستان منها يمكن أن تكونا تمارين القوة وهي تحتسب.',
+          bodyAr: 'هو الإرشاد نفسه الذي كان قبل انقطاع الطمث ولا يتغير بعده. جلستان منها يمكن أن تكونا تمارين القوة وهي تحتسب.',
           source: Source('NHS: exercise guidelines', 'https://www.nhs.uk/live-well/exercise/'),
         ),
         Item(
           titleEn: 'Smoking changes the timing, not just the risk',
           titleAr: 'التدخين يغيّر التوقيت لا الخطر فقط',
           bodyEn: 'Smokers reach menopause earlier and have more flushes. Stopping at any age improves the next ten years of blood vessels.',
-          bodyAr: 'المدخنات يصلن إلى انقطاع الطمث أبكر ولديهن هبّات أكثر. التوقف في أي عمر يحسّن عشر سنوات قادمة من الأوعية.',
+          bodyAr: 'المدخنات يصلن إلى انقطاع الطمث أبكر ولديهن هبّات أكثر. التوقف في أي عمر يحسّن الأوعية في السنوات العشر التالية.',
           source: Source('NHS: stop smoking', 'https://www.nhs.uk/live-well/quit-smoking/'),
         ),
       ],
@@ -548,7 +548,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'The risk numbers are small and specific',
           titleAr: 'أرقام الخطر صغيرة ومحددة',
           bodyEn: 'For most women aged 50 to 59 the extra risk of breast cancer with combined HRT is small in absolute terms, and it falls after stopping. Ask for your own numbers rather than a headline.',
-          bodyAr: 'لمعظم النساء بين 50 و59 الخطر الإضافي لسرطان الثدي مع العلاج المركب صغير بالقيمة المطلقة ويقل بعد التوقف. اطلبي أرقامك لا عنواناً صحفياً.',
+          bodyAr: 'لمعظم النساء بين 50 و59 الخطر الإضافي لسرطان الثدي مع العلاج الهرموني المركب صغير بالقيمة المطلقة ويقل بعد التوقف. اطلبي أرقامك لا عنواناً صحفياً.',
           source: Source('NICE NG23: menopause', 'https://www.nice.org.uk/guidance/ng23'),
         ),
         Item(
@@ -578,7 +578,7 @@ const AppSpec spec = AppSpec(
           titleEn: 'CBT works on how the flush is experienced',
           titleAr: 'العلاج المعرفي السلوكي يعمل على كيفية تجربة الهبّة',
           bodyEn: 'Cognitive behavioral therapy for hot flushes has trial evidence and is recommended where HRT is unsuitable. It does not stop the flush; it reduces how much it runs the day.',
-          bodyAr: 'للعلاج المعرفي السلوكي للهبّات دليل من التجارب ويُوصى به حيث لا يناسب الهرموني. لا يوقف الهبّة لكنه يقلل سيطرتها على اليوم.',
+          bodyAr: 'للعلاج المعرفي السلوكي للهبّات دليل من التجارب ويُوصى به حيث لا يناسب العلاج الهرموني. لا يوقف الهبّة لكنه يقلل سيطرتها على اليوم.',
           source: Source('NICE NG23: menopause', 'https://www.nice.org.uk/guidance/ng23'),
         ),
         Item(
@@ -824,7 +824,7 @@ const AppSpec spec = AppSpec(
     ),
     Item(
       titleEn: 'Chest pain, breathlessness or calf swelling on HRT',
-      titleAr: 'ألم صدر أو ضيق نفس أو تورم سمانة مع الهرمونات',
+      titleAr: 'ألم صدر أو ضيق نفس أو تورم سمانة مع العلاج الهرموني',
       bodyEn: 'Possible clot. Stop and seek urgent care the same day.',
       bodyAr: 'جلطة محتملة. توقفي واطلبي رعاية عاجلة في اليوم نفسه.',
     ),
