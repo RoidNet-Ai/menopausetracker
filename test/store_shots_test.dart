@@ -28,7 +28,6 @@ import 'package:menopausetracker/core/theme/app_theme.dart';
 import 'package:menopausetracker/data/app_spec.dart';
 import 'package:menopausetracker/features/about/about_page.dart';
 import 'package:menopausetracker/features/clinic/clinic_sheet_page.dart';
-import 'package:menopausetracker/features/foods/foods_page.dart';
 import 'package:menopausetracker/features/guide/guide_page.dart';
 import 'package:menopausetracker/features/home/home_page.dart';
 import 'package:menopausetracker/features/log/log_page.dart';
@@ -339,8 +338,12 @@ void main() {
       await pumpPage(ProgramPage(state: state));
       await shot('program');
 
-      await pumpPage(FoodsPage(state: state));
-      await shot('foods');
+      // No foods capture. The app ships no food list - spec.foods is empty, so
+      // the page draws "0 foods: six FODMAP groups and the low-FODMAP list" over
+      // "Nothing found. Try another word.", and home guards the entry off when
+      // the list is empty. A frame of it would advertise an empty feature, and
+      // pumping a page a person cannot open is not a capture of the app. The
+      // screen returns to the set when the list has content in it.
 
       await pumpPage(ClinicSheetPage(state: state));
       await shot('clinic');
