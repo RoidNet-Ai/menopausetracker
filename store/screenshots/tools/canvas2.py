@@ -10,8 +10,8 @@ _BASE = {
     # never by editing the CSS strings below.
     "apple": dict(W=1290, H=2796, brand_top=104, brand_size=34, dot=64, icon=34, inset=96,
                   head_top=250, steps=(104, 92, 84, 76), sub=44, sub_small=40, sub_w=1000,
-                  sub_gap=84, head_gap=110, phone_inset=66, phone_w=1158,
-                  phone_scale=2.9242, dot_radius=20, screen_min=700, floor=1700, radius=66, cap_lo=660, cap_hi=1120),
+                  sub_gap=84, head_gap=110, phone_inset=66, phone_w=1127,
+                  phone_scale=2.8444, dot_radius=20, screen_min=700, floor=1700, radius=66, cap_lo=660, cap_hi=1120),
     "play": dict(W=1080, H=1920, brand_top=74, brand_size=26, dot=48, icon=26, inset=70,
                  head_top=170, steps=(84, 74, 68, 62), sub=33, sub_small=29, sub_w=817,
                  # 899 rather than 909: the Arabic home frame's crop now ends in a real
@@ -19,8 +19,8 @@ _BASE = {
                  # 19 px taller than this canvas allows. At the play canvas (1350 wide,
                  # scaled 1.25 from this 1080) 899 is 1124 px, which fits: the screen is
                  # 1.1% smaller and a 24 px glyph renders at 25.0 px instead of 25.2.
-                 sub_gap=56, head_gap=77, phone_inset=48, phone_w=899,
-                 phone_scale=899/396.0, dot_radius=14, screen_min=440, floor=980, radius=46, cap_lo=540, cap_hi=800),
+                 sub_gap=56, head_gap=77, phone_inset=48, phone_w=872,
+                 phone_scale=872/396.0, dot_radius=14, screen_min=440, floor=980, radius=46, cap_lo=540, cap_hi=800),
 }
 
 # The canvases the two stores actually ask for.
@@ -119,8 +119,10 @@ def canvas_html(p, lang, app_name, headline, sub, phone_inner, motif="list",
             raise SystemExit(
                 "card height (%s): the crop needs %d px, this canvas has %d - over by "
                 "%d, with %d px of the %d px frame above the card. Narrow %s's phone_w "
-                "from %d to %d px, or shorten the caption until the card starts %d px "
-                "higher." % (profile, phone_h, cap, over, phone_top, H, profile,
+                "from %d to %d px, or tighten sub_gap by %d px. Shorter caption copy "
+                "is not a lever: a one-line caption costs the same in words as in one "
+                "word, so editing the text moves this number by 0."
+                % (profile, phone_h, cap, over, phone_top, H, profile,
                              int(pr["phone_w"]),
                              int(pr["phone_w"] * cap / float(phone_h)), over))
     k = W / 1290.0

@@ -47,7 +47,7 @@ FRAMES = [
     dict(
         capture="home",
         offset={"apple": (133, 138), "play": (133, 138)},
-        bottom={"apple": (2280, 2245), "play": (1801, 1825)},
+        bottom={"apple": (2280, 2393), "play": (1873, 1825)},
         # The caption is ONE line already: shortening its words was tried on
         # 23 December against both taller crops and gained 0 px, because the
         # block is lines*sub_size*1.38 + sub_gap and one line is one line. The
