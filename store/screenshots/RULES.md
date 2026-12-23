@@ -1,0 +1,190 @@
+# The store-art rules every set is held to
+
+These are the rules that have actually bitten, kept here rather than in one repo's notes so every
+app gets them. Each repo carries a byte-identical copy at `store/screenshots/RULES.md`, verified
+against this file by `checks/verify_rules.py`; the repo's own `MEASUREMENTS.md` stays hand-written,
+because that is where the geometry of that app is measured.
+
+## 1. A crop boundary must not fall inside a paragraph
+
+The first visible line of every card must start a sentence and the last must end one. A card that
+continues past the frame edge reads as a scroll and is fine; a sentence cut at either edge reads as
+a broken app.
+
+This is an eye check. No checker you have will say a word: every pixel it measures is fine, the
+card starts in a gap, nothing is sliced through its middle. renovationledger's Apple frame 2 shipped
+a round opening on the orphan line "pending ones do not." because the app's own scroll had already
+clipped that paragraph's first line and the crop landed inside it.
+
+Check both languages, and do not treat clean Arabic as evidence: both bites so far were English
+only, because a longer English paragraph overflows a card that Arabic's shorter copy leaves room in.
+
+## 2. Shoot the documented capture size, and only that
+
+Each store has exactly one documented capture pass, written in that repo's `MEASUREMENTS.md`. Two
+numbers are in play and they are not the same number: the **capture window** is the size the widget
+test shoots at, and the **shipped frame** is the size of the PNG that goes to the store.
+
+- Apple, capture window: 1170x2900 in every repo. This is a harness window, not a store size.
+- Apple, shipped frame: 1290x2796, which is what every Apple set in the fleet actually renders.
+- Play, capture window: per repo (renovationledger 1170x1640 through CAPTURE_SUBDIR and SHOT_SIZE;
+  giftplanner 1080x1920).
+
+Apple's own screenshot specifications (App Store Connect Help, "Screenshot specifications",
+https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/, read
+2026-12-22) list 1290x2796 as an accepted portrait size for iPhone with Dynamic Island (large
+display), alongside 1260x2736 and 1320x2868, and 1179x2556 for the medium display, which is the one
+required class. The page's display-scaling note says a set uploaded at the highest resolution is
+scaled down for smaller device sizes. 1170x2900 appears in no class on that page, which is why it
+must never be mistaken for the shipped size: it is the window the capture is taken through.
+
+A capture size that is not the documented one silently changes the set. Shooting renovationledger's
+Play pass at 1080x1920 instead of 1170x1640 moved four of five frames while the harness, the
+captions and every check stayed green. So: a re-shoot that changes frames you did not mean to touch
+means the capture pass moved, not the app. Stop and find out which.
+
+## 3. Count the set against what the config declares, not what is on disk
+
+A harness that dies mid-set leaves something that looks like a set. homevault's render died after
+English and before Arabic because an empty FEATURE block raised, and the half-set was not noticed
+until later. The number of frames in `app-store/<lang>/` and `google-play/<lang>/` must equal the
+number the app's `set_config` declares for that store and language.
+
+A renderer must also refuse rather than skip: an optional block that is empty is optional, and a
+block that is missing from the config is a configuration error, not an empty set.
+
+## 4. A pinned day is only pinned if the capture runs the pin
+
+seatingplan had a date seam before 22 December and it was inert. The seam took the real day unless
+`CAPTURE_MODE` was defined, and nothing in the repo documented that define, so every plain capture
+run drew the real day and nothing said so. Three of its goldens moved the moment the day was pinned,
+which is how long they had been pictures of the day the test ran rather than of the app.
+
+A seam that only fires under an undocumented define is not a seam, it is a switch nobody knew to
+flip. Two things follow, and both are cheap:
+
+- the pin must be settable from a test with no define and no environment variable, and the shot test
+  must set it. seatingplan's is `Clock.debugPinNow`, set in the shot test; lessonplanner's is
+  `package:clock` with `withClock`, which never needs an exemption because the direct read is gone.
+- the day a shot is pinned to is a human choice, written next to the capture pass where the
+  documented size already lives. It is not a value the test computes, because a value the test
+  computes moves with the day it runs.
+
+The screen most exposed to a drifting date is usually the one nothing photographs. examcountdown's
+dial printed a countdown from the real day and had no capture at all, so no per-frame check could
+have seen it. That is why the fleet gate for this class - `clock_seam.py` in roidnet-workflows, wired
+into flutter-check - reads `lib/` for a direct `DateTime.now` instead of comparing goldens: a screen
+with no picture has nothing to compare and everything to drift.
+
+## 5. A frame is only as current as the capture it was cut from
+
+Re-render before signing a set off, and compare at the canvas the set already ships at. A capture
+that comes back byte-identical does not mean the frames do: ibsdiary's seam pinned the clock and the
+captures reproduced exactly, and four frames still read 21 Dec, 20 Dec, 19 Dec while the capture
+behind them read 22 Dec, 21 Dec, 20 Dec. They had been cut from an earlier day's capture and never
+re-rendered, so the store art carried a date the app no longer produces, in both languages.
+
+A set may ship at an older canvas the store still accepts - 1290x2796 and 1080x1920 here - and the
+renderer's default moving to a newer size is not a reason to re-render. When the canvas is older
+than the renderer's default, render at the shipping canvas for the comparison: the layout is
+proportional, so the profile for that size is the same composition scaled. A comparison against a
+frame at the wrong size says nothing about the frame that ships.
+
+## 6. No dimension pinned to a device that can differ
+
+The canvas numbers were the first case: a frame layout keyed to one phone's pixel size draws the
+wrong composition on another, so every offset is measured on this app's own capture and written down
+with the head it was solved on. The capture pass is the same rule and it bites harder, because a
+capture that photographs the wrong screen still produces real pixels.
+
+movingday and emergencybinder both placed their navigation taps at a hardcoded 390x844 - the size of
+the Apple pass. The Play pass shoots at 360x640, so the tap landed below the app, hit nothing, and
+five of the nine Play captures came back byte-identical to the home screen. Nothing failed: the
+captures were real, the frames were real, and two of the five carried captions describing a screen
+the picture did not show. The defect was found by reading a caption against its frame.
+
+So: every coordinate a harness uses to reach a screen is read from the view it is shooting, never
+from the device the file was first written for. `tester.view.physicalSize / devicePixelRatio` is the
+size that pass actually has.
+
+The general form, which is the whole lesson of this pass: a capture pipeline that silently
+photographs the wrong screen passes every check that only asks whether the pixels are real. A set of
+screenshots is a set of different screens, so two frames that show the same screen are a caption
+with a lie on it - `check_frames.py` reports them as pairs (audit, not yet failing). It compares the
+screen box rather than the file, because the captions differ while the screen underneath does not;
+a byte hash of the whole frame does not catch this case at all.
+
+## 7. A value that can be absent, defaulted or clamped will be all three
+
+The general form of the day this file grew section 6. A number that may be missing gets a default; the
+default gets a floor; the floor and the ceiling get a clamp; and by then the number is no longer the
+thing it was measured from, while every frame it produces is made of real pixels. Nothing fails,
+because nothing was ever asked to refuse.
+
+Both halves of it shipped in the same fleet, in the same line: `phone_h = min(max(phone_h, floor), cap)`
+in the canvas. The floor padded every Apple card by 22 px of blank paper. The cap cut the bottom fifth
+off every Play frame - the tab bar and the last row were outside the card - and the check that found
+it was written an hour earlier, by the person who shipped the frames.
+
+The fix is never a better default. It is to refuse: a requested height is used as given, and a card
+that does not fit is refused with the width that would fit it, so the next canvas change cannot
+silently fit again. The same shape appears in a render output directory that nobody meant to commit:
+`git add -A store` swept it in twice in one day, so the directory now writes a `.gitignore` for itself
+and the fix does not depend on anyone remembering.
+
+Two consequences worth carrying:
+- A sweep that searches for the line as you remember writing it will miss the repo that wrote it
+  differently. citation had the identical clamp with a local `floor` variable, so a fleet search for
+  `pr["floor"]` reported "no clamp here" and it was correct only by seven pixels of headroom.
+- A number with several sources has to be checked at each of them. Four renderers take the crop's
+  bottom from a per-frame value, an app constant, or a row span; the crop is the same code, the
+  number is not, and a fix wired to one variable name travels to one renderer.
+
+## 8. A check that agrees with a renderer is not evidence
+
+Both can compute the same wrong expression from the same assumption. `card_fill` looked for the card
+where the renderer had placed it, and both used `phone_inset` - which is centred only while
+`inset * 2 + phone_w` equals the canvas, and which flips sides in Arabic. A card 24 px off centre
+survived the check because the check asked "is the card where the renderer put it" rather than "is the
+card centred". Ask the second question: derive the position from the canvas and the card's own size,
+and let the check and the renderer call the same function so they cannot diverge.
+
+Two things that belong with it, from the same episode:
+- a check that reports the position it expects is only as good as where that expectation came from.
+  An expectation copied out of the renderer inherits the renderer's bug.
+- an error message that names a value without naming which instance of it sends the reader to the
+  wrong one. It cost five tuning cycles on a profile the failing frame never read.
+
+The refactor this implies - one function computing the card's centre, imported by both the renderer and
+the check - has to live in `canvas2`, which every app carries its own copy of, so `card_fill` importing
+it fails on every repo that has not been updated. A `getattr` fallback that quietly uses the old
+expression is worse than the failure. It is a coordinated change across the canvas2 copies and the
+check, and it belongs at the start of a run, not the end of one.
+
+## What is checked by a script and what is not
+
+Scriptable: rule 7's card-height refusal and the crop gap assertion (in the renderer, where the crop and the capture are both in hand), rule 6's duplicate-screen audit (`near_duplicates` in `check_frames.py`), rule 2 (the documented size is a number in the config), rule 3 (declared count vs files
+present), the banner and misfiled-graphic checks in `check_frames.py`, the card-edge strip in
+`card_fill.py`, and the source half of rule 4: a repo with a golden at all and a direct
+`DateTime.now` under `lib/` (`clock_seam.py` in roidnet-workflows, which fails the migrated repos and
+warns on the rest until they are migrated).
+
+A limit of that gate, worth knowing before anyone reads it as coverage: `clock_seam.py` looks for a
+golden and for a direct date read under `lib/`. A repo whose store captures are pinned by the shot
+test rather than by a golden reports "no golden, so nothing in it can drift with the day" - which is
+true of its goldens and says nothing about its store captures. ibsdiary and menopausetracker read
+exactly that way today. The captures are pinned by the harness, and no source scan can see a pin that
+lives in a `--dart-define`.
+
+Not scriptable: rule 1, and the other half of rule 4 - whether a seam that exists is a seam that
+fires. Nothing in the source tells a live seam from an inert one; the repo's own shot test is what
+proves it. Rule 1 is the reason every set is looked at frame by frame, in both languages, before it
+is called done.
+
+## Open question, not a fact: does a large-display upload fill the medium slot?
+
+Apple's page says a set uploaded at the highest resolution is scaled down for smaller device sizes,
+which reads as yes: one 1290x2796 set per language covers the required medium-display class too. It
+is a submission-time behaviour, so it stays an open question until the first Apple upload through
+our own hands settles it. If that upload asks for a 1179x2556 file of its own, the answer is one
+more render pass at that size for whichever apps go to Apple, not a redesign.
