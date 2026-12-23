@@ -54,13 +54,16 @@ def pal():
     return Pal(p["primary"], p["paper"], p["accent"], ink=p["ink"])
 
 
-def capture_path(name, lang):
+def capture_path(name, lang, tablet=False, play=False):
     """Where the store captures live: the app's own captures dir, never test/goldens."""
     d = cfg.APP.get("captures_dir") or os.path.join("test", "goldens")
     # This app's harness writes the language into the file name, ahead of the
     # screen: en_home.png, ar_home.png. One directory, both languages, no
     # guessing which one a bare name belongs to.
-    return os.path.join(ROOT, d, lang + "_" + name + ".png")
+    # A Play frame takes the capture drawn at Play's own surface: a 6.7-inch
+    # layout squeezed into 9:16 is a screen a Play buyer never sees.
+    prefix = lang + ("_tablet" if tablet else "") + ("_play" if play else "")
+    return os.path.join(ROOT, d, prefix + "_" + name + ".png")
 
 
 def pick(value, profile, lang):
@@ -78,7 +81,7 @@ def frame(shot_cfg, lang, out, profile="apple"):
     capture = pick(shot_cfg["capture"], profile, lang)
     offset = pick(shot_cfg["offset"], profile, lang)
     bottom = pick(shot_cfg["bottom"], profile, lang)
-    src = capture_path(capture, lang)
+    src = capture_path(capture, lang, tablet=(profile == "ipad"), play=(profile == "play"))
     if not os.path.exists(src):
         raise SystemExit("missing capture: " + src)
     # offset is a row in the capture itself, cropped with PIL before the card is
@@ -98,10 +101,14 @@ def frame(shot_cfg, lang, out, profile="apple"):
     # a strip of blank paper under the app's own tab bar.
     from PIL import Image as _Image
     _w, _h = _Image.open(src).size
-    _scale = canvas2.PROFILES[profile]["phone_scale"]
-    card_h = int(round(_h * 396.0 / _w * _scale))
+    _pr = canvas2.PROFILES[profile]
+    _scale = _pr["phone_scale"]
+    # The capture's own logical width: 396 on a phone capture, 1032 on this app's
+    # tablet one, which is written at 3x rather than 2x.
+    _sw = _pr.get("screen_w", 396)
+    card_h = int(round(_h * _sw / _w * _scale))
     inner = ("<div style='%sline-height:0'><img src='file://%s' "
-             "style='display:block;width:396px'></div>" % (shift, src))
+             "style='display:block;width:%dpx'></div>" % (shift, src, _sw))
     name = cfg.APP["name_en"] if lang == "en" else cfg.APP["name_ar"]
     caption = shot_cfg["cap_en"] if lang == "en" else shot_cfg["cap_ar"]
     html = canvas2.canvas_html(pal(), lang, name, caption, "", inner,
@@ -187,7 +194,7 @@ h1{font-size:%dpx;font-weight:800;line-height:1.14;letter-spacing:-.01em}
                                headline_size=cfg.SEARCH["headline_size"])
     os.makedirs(os.path.join(os.path.dirname(out_dir), "search-ads", lang), exist_ok=True)
     shot(html, os.path.join(os.path.dirname(out_dir), "search-ads", lang, "search.png"),
-         (canvas2.PROFILES["apple"]["W"], canvas2.PROFILES["apple"]["H"]))
+         cfg.SEARCH["size"])
 
 
 def check_freshness(root):
@@ -203,7 +210,12 @@ def check_freshness(root):
     commit = cfg.APP.get("captures_commit")
     if not commit:
         return
-    paths = ["lib", "pubspec.yaml", "pubspec.lock", "assets", cfg.APP["captures_dir"]]
+    # The captures themselves are not in this list, and that is the point: a run
+    # that replaces them always lands a commit after the stamp it sets, so a gate
+    # that counted the captures dir could never pass after the very workflow it
+    # tells you to run. What matters is that the frames are built from committed
+    # captures, which is the clean-tree check at the end of this function.
+    paths = ["lib", "pubspec.yaml", "pubspec.lock", "assets"]
     r = subprocess.run(["git", "-C", root, "rev-list", "--count", "%s..HEAD" % commit, "--"] + paths,
                        capture_output=True, text=True)
     if r.returncode != 0:
@@ -219,6 +231,12 @@ def check_freshness(root):
             "captures_commit. If the captures come back byte-identical the set "
             "stands, and the bump records that it was checked at that head."
             % (behind, commit, log))
+    dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--",
+                            cfg.APP["captures_dir"]],
+                           capture_output=True, text=True).stdout.strip()
+    if dirty:
+        raise SystemExit("the captures are not committed, so a frame would be built "
+                         "from a file no commit holds:\n" + dirty)
 
 
 def main():
@@ -226,7 +244,7 @@ def main():
     ap.add_argument("--repo")
     ap.add_argument("--out", default=os.path.join(HERE, "out"))
     ap.add_argument("--langs", default="en,ar")
-    ap.add_argument("--profile", default="both", choices=["apple", "play", "both"])
+    ap.add_argument("--profile", default="both", choices=["apple", "play", "ipad", "both"])
     ap.add_argument("--skip-graphics", action="store_true")
     args = ap.parse_args()
     global ROOT
@@ -257,6 +275,16 @@ def main():
                     continue
                 frame(s, lang, os.path.join(args.out, store, lang, "%02d.png" % i),
                       profile=profile)
+                made += 1
+        if args.profile in ("ipad", "both"):
+            # The tablet set is its own list: this app's phone crops are written
+            # per store, and the tablet card is a different height again, so every
+            # window here was measured on the tablet captures themselves.
+            for i, s in enumerate(getattr(cfg, "IPAD_FRAMES", []), start=1):
+                if lang in s.get("hold", ()):
+                    continue
+                frame(s, lang, os.path.join(args.out, "ipad", lang, "%02d.png" % i),
+                      profile="ipad")
                 made += 1
         if not args.skip_graphics and args.profile in ("apple", "play", "both"):
             # search and feature belong beside the frames they ship with:

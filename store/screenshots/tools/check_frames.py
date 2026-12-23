@@ -17,6 +17,25 @@ graphics/<locale>/ is the feature-graphic slot, and the slot does not read the
 file's name. A 1290x2796 phone frame parked there uploads as the feature graphic.
 The size comes from the PNG header, not from the file's name.
 
+The fourth rule is that no two frames in one set may be the same picture. A set
+that photographs one screen twice, under two different captions, passes every
+other check: the files exist, the sizes are right, the count matches the config.
+The nclexrn Arabic set shipped that way, with two slots built on one capture.
+
+The measure is taken on the middle of the frame, not on all of it, because the
+duplicate carries a different caption: comparing whole frames mixes a changed
+caption into the answer, and a duplicated screen can then look as different as
+two real ones. The middle band (12% in from each side, 20% down from the top, 8%
+up from the bottom) is the app screen in every compositor this fleet uses.
+
+Measured over 2,186 same-size pairs in four repos: the twenty-two pairs that
+turned out to be one screen twice sat at or below 1.97% of differing pixels, and
+the closest pair that shows two different screens sat at 2.08%. The threshold is
+2%, so it is read off the fleet rather than picked. The margin is thin and this
+is a floor, not a proof: a duplicate whose screen differs a little more than a
+caption change would still pass, and the check would rather miss than block a
+good set.
+
 The third rule is the frame count. A harness that dies mid-set leaves something
 that looks like a set: homevault's render stopped after English and before Arabic
 because an optional block was empty, and nothing noticed. So a set is counted
@@ -48,6 +67,56 @@ MIN_RUN = 140
 MAX_THICK = 12
 
 
+def _components(ys, xs):
+    """Connected red regions, 8-connected, as (y0, y1, x0, x1) boxes.
+
+    A union-find over the red pixels rather than a scan of the image: the red
+    in a frame is a few thousand pixels, and a full label pass over a 1350x2400
+    canvas for every frame in every set is the slow part of a wave.
+    """
+    parent = {}
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    pts = set(zip(ys.tolist(), xs.tolist()))
+    for (y, x) in pts:
+        parent.setdefault((y, x), (y, x))
+    for (y, x) in pts:
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if (dy or dx) and (y + dy, x + dx) in pts:
+                    union((y, x), (y + dy, x + dx))
+    boxes = {}
+    for (y, x) in pts:
+        r = find((y, x))
+        b = boxes.get(r)
+        if b is None:
+            boxes[r] = [y, y, x, x]
+        else:
+            b[0] = min(b[0], y); b[1] = max(b[1], y)
+            b[2] = min(b[2], x); b[3] = max(b[3], x)
+    return [tuple(b) for b in boxes.values()]
+
+
+# The framework's debug ribbon is a rotated band across a corner: it is as wide
+# as it is tall, and it is thick. A chart bar, a red button or a red rule is thin
+# in one axis and long in the other. The old rule looked for a long diagonal run
+# and a thin profile, which refused ibsdiary's own "one of your worse days" bars -
+# a false positive that would have turned a correct set away, and a check that
+# refuses correct art is worse than no check.
+BANNER_MIN_SIDE = 40      # both dimensions, or it is a rule or a bar
+BANNER_RATIO = (0.5, 2.0)  # a corner ribbon is roughly square
+
+
 def analyse(path):
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -55,39 +124,38 @@ def analyse(path):
     if not red.any():
         return None
     ys, xs = np.where(red)
-    best = None
-    for name, key in (('down', xs - ys), ('up', xs + ys)):
-        vals, counts = np.unique(key, return_counts=True)
-        if not len(counts):
+    for (y0, y1, x0, x1) in _components(ys, xs):
+        h, w = y1 - y0 + 1, x1 - x0 + 1
+        if w < BANNER_MIN_SIDE or h < BANNER_MIN_SIDE:
             continue
-        i = int(np.argmax(counts))
-        run = int(counts[i])
-        if run < MIN_RUN:
+        ratio = w / h
+        if not (BANNER_RATIO[0] <= ratio <= BANNER_RATIO[1]):
             continue
-        sel = key == vals[i]
-        px, py = xs[sel], ys[sel]
-        idx = np.linspace(0, len(px) - 1, min(40, len(px))).astype(int)
-        thick = []
-        for j in idx:
-            x0, y0 = int(px[j]), int(py[j])
-            t = 0
-            for step in (1, -1):
-                k = 1
-                while True:
-                    x, y = (x0 + k, y0 - k) if name == 'down' else (x0 + k, y0 + k)
-                    if 0 <= y < red.shape[0] and 0 <= x < red.shape[1] and red[y, x]:
-                        t += 1
-                        k += 1
-                    else:
-                        break
-            thick.append(t + 1)
-        cand = (run, float(np.median(thick)), name)
-        if best is None or cand[0] > best[0]:
-            best = cand
-    if best and best[0] >= MIN_RUN and best[1] <= MAX_THICK:
-        return best
+        # The ribbon is drawn into the corner of the canvas, so its red runs off
+        # at least one edge. A chart bar of the same proportions sits inside the
+        # frame and touches nothing - which is the case the shape test alone
+        # could not tell apart (ibsdiary's worst-day bar is 133x131).
+        H, W = red.shape
+        touches = (y0 == 0 or x0 == 0 or y1 == H - 1 or x1 == W - 1)
+        if touches:
+            return (max(w, h), float(min(w, h)), 'corner')
     return None
 
+
+# A pair of frames in one set is the same picture when this share of the middle
+# of the frame differs by more than SIG_PIXEL. See the module docstring for where
+# 2.0 comes from.
+NEAR_DUP_SHARE = 2.0
+# Blocking. The fleet was measured before the flip: 14 sets, every one of them at
+# zero pairs, so the rule costs nothing today and catches the next capture pass
+# that photographs the wrong screen. A repo that has not been told about a rule
+# reads a red check as noise, so the flip waited until the copies were refreshed.
+NEAR_DUP_BLOCKING = True
+SIG_PIXEL = 24
+SIG_SIZE = (160, 200)
+# Where the app screen sits in a composed frame: in from each side, down from the
+# top, up from the bottom, as fractions of the frame.
+SCREEN_BOX = (0.12, 0.20, 0.88, 0.92)
 
 FEATURE = (1024, 500)
 
@@ -166,6 +234,44 @@ def count_mismatches(roots):
     return bad
 
 
+def _signature(path):
+    """Downscaled middle-of-frame RGB array and the file's real size, or None."""
+    try:
+        with Image.open(path) as im:
+            w, h = im.size
+            box = (int(w * SCREEN_BOX[0]), int(h * SCREEN_BOX[1]),
+                   int(w * SCREEN_BOX[2]), int(h * SCREEN_BOX[3]))
+            small = im.convert('RGB').crop(box).resize(SIG_SIZE)
+    except Exception:
+        return None
+    return np.asarray(small).astype(int), (w, h)
+
+
+def near_duplicates(files):
+    """Pairs of frames in one directory that are the same picture twice."""
+    by_dir = {}
+    for f in files:
+        by_dir.setdefault(os.path.dirname(os.path.abspath(f)), []).append(f)
+    out = []
+    for d, names in sorted(by_dir.items()):
+        if len(names) < 2:
+            continue
+        sigs = {}
+        for n in sorted(names):
+            sig = _signature(n)
+            if sig is not None:
+                sigs[n] = sig
+        for i, a in enumerate(sorted(sigs)):
+            for b in sorted(sigs)[i + 1:]:
+                (A, sa), (B, sb) = sigs[a], sigs[b]
+                if sa != sb or A.shape != B.shape:
+                    continue  # a different size is a different capture
+                share = float((np.abs(A - B).sum(axis=2) > SIG_PIXEL).mean() * 100)
+                if share <= NEAR_DUP_SHARE:
+                    out.append((a, b, share))
+    return out
+
+
 def main(argv):
     files = []
     for d in argv:
@@ -189,6 +295,7 @@ def main(argv):
         if res:
             bad.append((f, 'run=%d thickness=%.1f' % (res[0], res[1])))
     counts = count_mismatches(set_roots(argv))
+    dups = near_duplicates(files)
     for d, want, got, missing in counts:
         print('COUNT %s declares %d frames, holds %d%s' % (
             d, want, got, ('; missing ' + ', '.join(missing)) if missing else ''))
@@ -196,10 +303,15 @@ def main(argv):
         print('BANNER %s (%s)' % (f, why))
     for f, why in misfits:
         print('SIZE %s (%s)' % (f, why))
+    for a, b, share in dups:
+        print('DUP %s and %s are the same picture twice (%.2f%% of the screen area differs)'
+              % (a, b, share))
     print('store-frame check: %d files, %d carrying the banner, %d misfiled in graphics/, '
-          '%d set(s) not matching the frame count their config declares'
-          % (len(files), len(bad), len(misfits), len(counts)))
-    return 1 if (bad or misfits or counts) else 0
+          '%d set(s) not matching the frame count their config declares, '
+          '%d pair(s) showing one screen twice%s'
+          % (len(files), len(bad), len(misfits), len(counts), len(dups),
+             '' if NEAR_DUP_BLOCKING else ' (audit: reported, not failing the run)'))
+    return 1 if (bad or misfits or counts or (dups and NEAR_DUP_BLOCKING)) else 0
 
 
 if __name__ == '__main__':

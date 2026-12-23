@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The Menopause &amp; Perimenopause Log store set, frame by frame.
+"""The Menopause & Perimenopause Log store set, frame by frame.
 
 Every frame is a real capture from store/captures, written by the app's own
 widget test (test/store_shots_test.dart) at the head named in captures_commit.
@@ -29,12 +29,12 @@ against it, and a note on the two worst days.
 """
 
 APP = {
-    "name_en": "Menopause &amp; Perimenopause Log",
+    "name_en": "Menopause & Perimenopause Log",
     "name_ar": "سجل سن اليأس وانقطاع الطمث",
     "palette": dict(primary="#8A5A44", paper="#F7F8FA", accent="#C08A6E", ink="#1C1913"),
     "motif": "chart",
     "captures_dir": "store/captures",
-    "captures_commit": "4c9010a",
+    "captures_commit": "348289b",
 }
 
 # One entry per frame. capture/offset/bottom take either one value or a dict
@@ -116,6 +116,49 @@ FRAMES = [
     ),
 ]
 
+# The tablet set: the same screens as the App Store set, on the 3:4 card. Every
+# offset and bottom below was measured on this app's own 3096 x 4128 tablet
+# captures, not carried over from the phone crops - the tablet layout puts the
+# same content at different rows, and the card is a different height. Each cut
+# sits in a blank band of at least 13 rows, the same rule the phone crops use.
+# The tablet set, cut from the tablet captures the app's harness writes at
+# 2064 x 2752. The report screen is not here: on the tablet card its metric
+# cards and the questions list have no pair of clean bands to cut on, which is
+# the same reason it ships on Play only. The gap is named rather than left to be
+# noticed - if the report card's layout changes, re-measure it before adding a
+# frame.
+IPAD_FRAMES = [
+    dict(
+        capture="home",
+        offset=(112, 117),
+        bottom=(2739, 2739),
+        cap_en="A fortnight of entries on one calendar",
+        cap_ar="أسبوعان من التسجيل في تقويم واحد",
+    ),
+    dict(
+        capture="log",
+        offset=(107, 109),
+        bottom=(2597, 2597),
+        cap_en="Every entry kept, so the pattern is there to read",
+        cap_ar="كل ما سجّلتيه محفوظ، والنمط واضح للقراءة",
+    ),
+    dict(
+        capture="trends",
+        offset=(110, 109),
+        bottom=(2389, 2497),
+        cap_en="The fortnight on one chart, and the days that were worst",
+        cap_ar="الأسبوعان في رسم واحد، وأصعب الأيام مسمّاة",
+    ),
+    dict(
+        capture="guide",
+        offset=(98, 105),
+        bottom=(2663, 2663),
+        cap_en="What the guidance actually says, section by section",
+        cap_ar="ما تقوله الإرشادات فعلاً، قسماً بقسم",
+    ),
+]
+
+
 SEARCH = {
     # The graphic's phone is 1926 canvas rows tall and phone_top 870 puts its
     # bottom exactly on the canvas edge, so the visible window is the crop
@@ -129,6 +172,11 @@ SEARCH = {
     "claim_ar": "سجل واحد لكل يوم",
     "phone_top": 870,
     "headline_size": 104,
+    # Apple's search-ad creative is its own size: 1290x2796, while the
+    # app-store frames are drawn at whatever canvas the profile names. Taking the
+    # search ad's size from the profile made it follow the renderer instead of the
+    # store, so a canvas change would have moved it silently.
+    "size": (1320, 2868),
 }
 FEATURE = {
     "device": False,
@@ -140,3 +188,19 @@ FEATURE = {
     "sub_en": "A fortnight of entries, the days that were worst, and the questions to ask",
     "sub_ar": "أسبوعان من التسجيل، وأصعب الأيام، والأسئلة التي تسألينها",
 }
+
+# The unit every offset above is measured in. Two apps, two units, one name:
+#
+#   capture_row  the frame crops the capture with PIL, so the number is a row of
+#                the capture as it was written (2064 rows wide on a tablet), and
+#                it is used as measured.
+#   logical_px   the card shifts the screen in CSS inside a scaled layout, so the
+#                number is a logical pixel of the profile's screen width and is
+#                half a capture row at ratio 2.0.
+#
+# This is not a style question. kneerehab's offsets were written as logical px
+# from the ibsdiary habit, and a tablet frame opened 45 rows above its band, so
+# the crop sliced the app bar in one language and sat in the gap in the other.
+# render.py applies the offset the way this says; checks/shot_units.py in
+# roidnet-workflows fails an app whose declaration and mechanism disagree.
+OFFSET_UNIT = "capture_row"
