@@ -172,6 +172,11 @@ SEARCH = {
     "claim_ar": "سجل واحد لكل يوم",
     "phone_top": 870,
     "headline_size": 104,
+    # Apple's search-ad creative is its own size: 1290x2796, while the
+    # app-store frames are drawn at whatever canvas the profile names. Taking the
+    # search ad's size from the profile made it follow the renderer instead of the
+    # store, so a canvas change would have moved it silently.
+    "size": (1320, 2868),
 }
 FEATURE = {
     "device": False,
