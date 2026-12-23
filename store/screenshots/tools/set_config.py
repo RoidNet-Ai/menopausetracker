@@ -48,6 +48,11 @@ FRAMES = [
         capture="home",
         offset={"apple": (133, 138), "play": (133, 138)},
         bottom={"apple": (2280, 2245), "play": (1801, 1825)},
+        # The caption is ONE line already: shortening its words was tried on
+        # 23 December against both taller crops and gained 0 px, because the
+        # block is lines*sub_size*1.38 + sub_gap and one line is one line. The
+        # 54 px the Play crop needs and the 61 px the App Store crop needs can
+        # only come from phone_w or from sub_gap, not from shorter copy.
         cap_en="A fortnight of entries on one calendar",
         cap_ar="أسبوعان من التسجيل في تقويم واحد",
     ),
