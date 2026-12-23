@@ -14,8 +14,13 @@ _BASE = {
                   phone_scale=2.9242, dot_radius=20, screen_min=700, floor=1700, radius=66, cap_lo=660, cap_hi=1120),
     "play": dict(W=1080, H=1920, brand_top=74, brand_size=26, dot=48, icon=26, inset=70,
                  head_top=170, steps=(84, 74, 68, 62), sub=33, sub_small=29, sub_w=817,
-                 sub_gap=56, head_gap=77, phone_inset=48, phone_w=909,
-                 phone_scale=909/396.0, dot_radius=14, screen_min=440, floor=980, radius=46, cap_lo=540, cap_hi=800),
+                 # 899 rather than 909: the Arabic home frame's crop now ends in a real
+                 # gap at row 1825 instead of inside a line at 1749, which makes the card
+                 # 19 px taller than this canvas allows. At the play canvas (1350 wide,
+                 # scaled 1.25 from this 1080) 899 is 1124 px, which fits: the screen is
+                 # 1.1% smaller and a 24 px glyph renders at 25.0 px instead of 25.2.
+                 sub_gap=56, head_gap=77, phone_inset=48, phone_w=899,
+                 phone_scale=899/396.0, dot_radius=14, screen_min=440, floor=980, radius=46, cap_lo=540, cap_hi=800),
 }
 
 # The canvases the two stores actually ask for.

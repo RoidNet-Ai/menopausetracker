@@ -47,7 +47,7 @@ FRAMES = [
     dict(
         capture="home",
         offset={"apple": (133, 138), "play": (133, 138)},
-        bottom={"apple": (2280, 2245), "play": (1801, 1749)},
+        bottom={"apple": (2280, 2245), "play": (1801, 1825)},
         cap_en="A fortnight of entries on one calendar",
         cap_ar="أسبوعان من التسجيل في تقويم واحد",
     ),
