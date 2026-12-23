@@ -160,9 +160,13 @@ void main() {
   // is 1032 x 1376 logical - 2064 x 2752 at ratio 2, which is the App Store iPad
   // 13-inch slot's own shape. A capture that is the phone's height at tablet width is
   // a landscape image in a portrait card.
+  // Three surfaces. The Play frames were composed from the Apple captures at the
+  // Play canvas, so a 9:16 frame showed a 6.7-inch layout squeezed into it - a
+  // screen a Play buyer never sees. Play's phone is 360 x 640 logical at 3x.
   const layouts = [
     (suffix: '', width: 390.0, height: 844.0, ratio: 3.0),
     (suffix: '_tablet', width: 1032.0, height: 1376.0, ratio: 2.0),
+    (suffix: '_play', width: 360.0, height: 640.0, ratio: 3.0),
   ];
   final surfaces = [
     for (final layout in layouts)
