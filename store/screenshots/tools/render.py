@@ -40,6 +40,13 @@ def shot(html, path, size):
     with open(hp, "w", encoding="utf-8") as f:
         f.write(html)
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-sandbox",
+                    # virtual time expires without waiting for image decode or a
+                    # paint: a run can be screenshotted with a layer missing. One
+                    # full render of this set produced a frame with a white block
+                    # below the card, and the next run of the same config was
+                    # clean. This forces every compositor stage to finish before
+                    # the screenshot is taken.
+                    "--run-all-compositor-stages-before-draw",
                     "--hide-scrollbars", "--force-device-scale-factor=1",
                     "--window-size=%d,%d" % size, "--allow-file-access-from-files",
                     "--virtual-time-budget=1500", "--screenshot=" + path,
