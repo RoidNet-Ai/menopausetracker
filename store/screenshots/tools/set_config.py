@@ -75,7 +75,7 @@ FRAMES = [
         capture="home_b",
         stores=("play",),
         offset={"play": (132, 138)},
-        bottom={"play": (1570, 1787)},
+        bottom={"play": (1570, 1860)},
         cap_en="The program, the guide and the report, one tap from the diary",
         cap_ar="البرنامج والدليل والتقرير، على بعد لمسة من السجل",
     ),
