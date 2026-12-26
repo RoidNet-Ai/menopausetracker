@@ -46,8 +46,15 @@ FRAMES = [
     # actions: the label there is the next block and stays out of the crop.
     dict(
         capture="home",
-        offset={"apple": (133, 138), "play": (133, 138)},
-        bottom={"apple": (2280, 2393), "play": (1873, 1825)},
+        # Play/English: the card bleeds 31 frame px past the canvas's bottom edge
+        # (canvas2's cap is H - phone_top + a 30*W/1290 bleed), so a crop that ends
+        # 18 rows under the CTA's fill still showed the bleed cutting the button's
+        # bottom edge - the frame that shipped as sliced. The crop now opens 24 rows
+        # lower (row 157, in the blank band 114-218) and closes at 1897, which leaves
+        # 42 rows of paper under the fill, more than the 31 the bleed eats. Crop
+        # height 1740 maps to a card of exactly the cap 1756, so nothing overflows.
+        offset={"apple": (133, 138), "play": (157, 138)},
+        bottom={"apple": (2280, 2393), "play": (1897, 1825)},
         # The caption is ONE line already: shortening its words was tried on
         # 23 December against both taller crops and gained 0 px, because the
         # block is lines*sub_size*1.38 + sub_gap and one line is one line. The

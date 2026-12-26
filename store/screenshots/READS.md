@@ -34,7 +34,7 @@ Read against the committed files at 8edf3cb (main, 26 Dec 08:55).
 | google-play/ar/03.png | Instinct Agent | 2026-12-26 | card top 200px + card bottom 200px | clean | canvas to the edge, no cut row |
 | google-play/ar/04.png | Instinct Agent | 2026-12-26 | card top 200px + card bottom 200px | clean | '6 عناصر' row whole, card closes |
 | google-play/ar/05.png | Instinct Agent | 2026-12-26 | card top 200px + card bottom 200px | clean | canvas to the edge, no cut row |
-| google-play/en/01.png | Instinct Agent | 2026-12-26 | card top 200px + card bottom 420px | sliced | the 'Set the start date' button's bottom edge is below the frame: its fill covers the last row (measured: the last row's median colour is the button's 255,219,204). Label whole, control cut |
+| google-play/en/01.png | Instinct Agent | 2026-12-26 | card top 200px + card bottom 420px | clean | re-shot: the card now opens at capture row 157 and closes at 1897, so the 'Set the start date' button's rounded bottom is whole with paper under it (last row median 255,255,255) |
 | google-play/en/02.png | Instinct Agent | 2026-12-26 | card top 200px + card bottom 200px | clean | canvas to the edge, no cut row |
 | google-play/en/03.png | Instinct Agent | 2026-12-26 | card top 200px + card bottom 200px | clean | canvas to the edge, no cut row |
 | google-play/en/04.png | Instinct Agent | 2026-12-26 | card top 200px + card bottom 200px | clean | '6 items' row whole, card closes |
@@ -48,18 +48,25 @@ Read against the committed files at 8edf3cb (main, 26 Dec 08:55).
 | ipad/en/03.png | Instinct Agent | 2026-12-26 | card top 420px + card bottom 200px | clean | card closes above the edge, canvas under it |
 | ipad/en/04.png | Instinct Agent | 2026-12-26 | card top 420px + card bottom 200px | continuing | two rows whole, card continues past the edge |
 
-Counts: 28 frames, 28 read, 23 clean, 4 continuing, 1 sliced, 0 unread.
+Counts: 28 frames, 28 read, 24 clean, 4 continuing, 0 sliced, 0 unread.
 
-## The one defect
+## The frame that was sliced, and what closed it
 
-`google-play/en/01.png` ends with the "Set the start date" button's bottom below the frame edge.
-Measured, not judged by eye alone: the frame's last row has the button's fill as its median colour
-(255,219,204) with 167 of 450 sampled pixels deviating from it, so the control reaches the last row.
-The label itself is whole; what is missing is the control's bottom edge.
+`google-play/en/01.png` used to end with the "Set the start date" button's bottom below the frame
+edge: the last row's median colour was the button's fill (255,219,204) with 167 of 450 sampled
+pixels deviating, so a control reached the last row. Rule 15 makes that a defect rather than a
+legitimate continuation.
 
-Rule 15 lists a control with its bottom taken off as a defect, so it is recorded as sliced rather
-than continuing. It is the only frame in the set where anything but a surface runs past the edge:
-the app-store cousin, app-store/en/01, ends in the dark canvas with 0 deviating pixels in its last
-row. It is blocked on the composer port this repo has not had, not on a crop: the button's position comes
-from the composer, and hand-cutting the frame would move the cut somewhere else rather than close
-it. Left as sliced and named as blocked rather than re-cut.
+The cause was the card's cap, not a crop: canvas2 sets the cap to `H - phone_top + 30*W/1290`, a
+31px bleed past the canvas's bottom edge, so a card sized to the cap always loses its last 31px off
+frame. The crop ended 18 rows under the button's fill, which is less than the bleed eats, so the
+bleed landed on the control.
+
+Closed in the composer's own numbers rather than by hand: the crop now opens at capture row 157 -
+inside the blank band 114-218, 44 rows clear of the ink above and 62 below - and closes at 1897,
+which leaves 42 rows of paper under the button's fill. The crop's 1740 rows map to a card of exactly
+the cap, 1756, so nothing overflows and the bleed falls inside the paper. Re-read after the re-shoot:
+top band shows the card opening in blank paper under the headline; bottom band shows the button's
+rounded bottom whole with 14px of paper to the frame edge.
+
+The App Store cousin, app-store/en/01, was already clean and is untouched.
