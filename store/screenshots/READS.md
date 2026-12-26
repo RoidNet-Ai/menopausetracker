@@ -60,5 +60,6 @@ The label itself is whole; what is missing is the control's bottom edge.
 Rule 15 lists a control with its bottom taken off as a defect, so it is recorded as sliced rather
 than continuing. It is the only frame in the set where anything but a surface runs past the edge:
 the app-store cousin, app-store/en/01, ends in the dark canvas with 0 deviating pixels in its last
-row. Fixing it means re-cutting the frame, which needs either an offset change or the composer port
-this repo has not had.
+row. It is blocked on the composer port this repo has not had, not on a crop: the button's position comes
+from the composer, and hand-cutting the frame would move the cut somewhere else rather than close
+it. Left as sliced and named as blocked rather than re-cut.
