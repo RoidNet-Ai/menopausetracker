@@ -15,7 +15,7 @@ it is app content between the composer's headline and the card's last row, and t
 its size. A frame is clean *of the bands read*, which is what the column is for, so a later reader
 can audit the claim rather than trust it.
 
-Read against the committed files at 7583dee (main, 26 Dec 08:55).
+Read against the committed files at 8edf3cb (main, 26 Dec 08:55).
 
 | frame | reader | date | read | verdict | note |
 |---|---|---|---|---|---|
