@@ -57,7 +57,7 @@ ThemeData buildTheme(AppSpec spec) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
+        minimumSize: const Size(64, 56),
         // Derived, not built: the button label keeps the same family and the
         // same Arabic fallback as the rest of the screen.
         textStyle: text.labelLarge?.copyWith(
