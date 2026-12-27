@@ -20,6 +20,11 @@ const _genericKeys = {
   'sheet_ask', 'sheet_locked_title', 'sheet_locked_body', 'ads_note',
   'steps_word', 'pick_date', 'pick_date_f', 'example_clear_f', 'add_entry_f',
   'read_more_f', 'share_report_f', 'open_source_f', 'items',
+  'next', 'back', 'skip', 'edit', 'checkin', 'checkin_sub', 'start_checkin',
+  'library', 'insights', 'ad_label', 'watch_unlock', 'reward_failed',
+  'rate_app', 'export_data', 'privacy_options', 'privacy_choices',
+  'support_email', 'contact_whatsapp', 'contact_email',
+  'review_answers', 'save_entry',
 };
 
 void main() {

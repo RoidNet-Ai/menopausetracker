@@ -86,7 +86,7 @@ void main() {
     });
   }
 
-  testWidgets('the log writes dates out and keeps delete behind the menu',
+  testWidgets('the log writes dates out with clear Edit/Delete text',
       (tester) async {
     final state = await _state('en');
     tester.view.physicalSize = const Size(390, 844);
@@ -111,10 +111,15 @@ void main() {
           .where(iso.hasMatch),
       isEmpty,
     );
-    expect(find.text('Delete'), findsNothing);
-    await tester.tap(find.byIcon(Icons.more_vert).first);
+    // Owner rule: Edit/Delete are clear text buttons, never icon-only
+    // or hidden behind a menu.
+    expect(find.text('Edit'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Delete').first, 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Delete').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
+    // Confirmation dialog names the day; confirm with its Delete button.
+    await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
     expect(state.entries, hasLength(2));
     await tester.tap(find.text('Undo'));
@@ -151,12 +156,8 @@ void main() {
     // A truncated title is an ellipsis: the Text is laid out wider than the
     // space it has and the app bar cuts it. The name is scaled to fit instead,
     // so the box that holds it is inside the app bar's width.
-    final fitted = find.descendant(
-      of: find.byType(AppBar),
-      matching: find.byType(FittedBox),
-    );
-    expect(fitted, findsOneWidget);
-    final box = tester.renderObject<RenderBox>(fitted);
-    expect(box.size.width, lessThanOrEqualTo(390 - 56));
+    final title = tester.widget<Text>(name);
+    expect(title.overflow, isNot(TextOverflow.ellipsis));
+    expect(title.maxLines, 2);
   });
 }

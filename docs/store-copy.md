@@ -21,7 +21,7 @@ The HRT section is plain and specific: oestrogen with a progestogen if you have 
 
 Log flushes, sleep, mood and joint pain. The summary is one page for the appointment, and it changes the conversation from opinion to evidence.
 
-Works offline. No account and no cloud: your entries stay on the phone. The app carries one non-personalised banner ad, and the lifetime purchase removes it. English and Arabic with full right-to-left layout.
+Step by step, one question per page: log flushes, night sweats, sleep, mood, anxiety, brain fog, energy, joints and periods in about one minute. A rich library in Arabic and English: 96 topics in colored blocks, 40 questions for your doctor, 40 answers and myths, checklists and daily habits. Works offline. No account and no cloud: your entries stay on the phone. Contains non-personalised ads; Pro (monthly, yearly or lifetime) removes all ads and opens the full library and detailed doctor sheet. English and Arabic with full right-to-left layout.
 
 This app records symptoms and explains published guidance. It is not a medical device and it does not prescribe.
 
@@ -44,7 +44,7 @@ Full description:
 
 سجلي الهبات والنوم والمزاج وألم المفاصل. والملخص صفحة واحدة للموعد ويحوّل الحوار من رأي إلى دليل.
 
-يعمل دون إنترنت. لا حساب ولا سحابة: تسجيلاتك تبقى على الهاتف. يحمل التطبيق إعلاناً واحداً غير مخصص، والشراء لمرة واحدة يزيله. بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
+خطوة خطوة، سؤال واحد في كل صفحة: سجلي الهبات والعرق الليلي والنوم والمزاج والقلق وضباب الدماغ والطاقة والمفاصل والدورة في نحو دقيقة. مكتبة غنية بالعربية والإنجليزية: 96 موضوعاً في بلوكات ملونة، و40 سؤالاً لطبيبك، و40 إجابة وخرافة، وقوائم وعادات يومية. يعمل دون إنترنت. لا حساب ولا سحابة: تسجيلاتك تبقى على الهاتف. يحتوي إعلانات غير مخصصة؛ برو (شهري أو سنوي أو مدى الحياة) يزيل كل الإعلانات ويفتح المكتبة كاملة وصفحة الطبيب المفصلة. بالعربية والإنجليزية مع دعم كامل للاتجاه من اليمين إلى اليسار.
 
 يسجّل هذا التطبيق الأعراض ويشرح إرشادات منشورة وليس جهازاً طبياً ولا يوصف دواءً.
 
@@ -62,8 +62,8 @@ Full description:
 ## Store declarations
 
 Health declaration: symptom record and published guidance, no diagnosis, no prescribing. Data safety: all data stays on device; nothing collected, nothing shared.
-Contains ads: yes, one banner, non-personalised (no profile, no tracking).
-In-app purchases: yes, one lifetime product (Pro) that removes the ads and opens the appointment sheet.
+Contains ads: yes, banner/interstitial/app-open/native/rewarded, non-personalised (no profile, no tracking).
+In-app purchases: yes, Pro monthly/yearly/lifetime plus discount yearly/lifetime; removes all ads, opens full library and detailed doctor sheet.
 Tracking: no. ATT prompt: none, because nothing is tracked across apps or sites.
 Privacy policy required before upload.
 

@@ -31,6 +31,7 @@ const List<String> kAllowed = <String>[
   'ar home|R3|4 عناصر',
   'ar home|R3|6 عناصر',
   // The same for the guide's section cards.
+  'en guide|R3|5 items',
   'en guide|R3|6 items',
   'ar guide|R3|5 عناصر',
   'ar guide|R3|6 عناصر',

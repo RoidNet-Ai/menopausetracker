@@ -25,14 +25,26 @@ class AppConfig {
   static const String whatsappNumber = '963933025098';
   static String get whatsapp => 'https://wa.me/$whatsappNumber';
 
+  static const String supportEmail = 'info@roidnet.com';
+
+  static String get supportEmailUrl =>
+      'mailto:$supportEmail?subject=${Uri.encodeComponent('$appNameEn support')}';
+
+  /// Contact by market (owner rule 2026-12-18): Arabic UI gets the
+  /// WhatsApp button with the development-services message; English UI
+  /// leads with support email and WhatsApp is only a secondary support
+  /// route, never selling development services. Number never shown.
   static String getWhatsappUrl(String languageCode) {
     final isArabic = languageCode == 'ar';
     final appName = isArabic ? appNameAr : appNameEn;
-    // The owner's approved app-development text, verbatim (standing rule
-    // 2026-12-15): the app name goes in the middle, nothing else changes.
     final message = isArabic
         ? 'السلام عليكم، أنا قادم من تطبيق $appName وأرغب في الاستفسار عن خدمات تطوير التطبيقات مخصصة.'
-        : 'Hello, I am coming from $appName app and I want to inquire about custom app development services.';
+        : 'Hello, I need help with the $appName app.';
     return 'https://wa.me/$whatsappNumber?text=${Uri.encodeComponent(message)}';
   }
+
+  static String get playStoreUrl =>
+      'https://play.google.com/store/apps/details?id=$packageName';
+  static String get appStoreSearchUrl =>
+      'https://apps.apple.com/search?term=${Uri.encodeComponent(appNameEn)}';
 }

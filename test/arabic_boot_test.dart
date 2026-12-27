@@ -57,7 +57,7 @@ void main() {
     expect(app.supportedLocales.map((locale) => locale.languageCode),
         contains('ar'));
     expect(app.locale?.languageCode, 'ar');
-    final context = tester.element(find.byType(Scaffold));
+    final context = tester.element(find.byType(Scaffold).first);
     expect(Localizations.localeOf(context).languageCode, 'ar');
     // The material strings are the framework's, but they have to be Arabic:
     // if the locale had fallen back, this would answer in English.

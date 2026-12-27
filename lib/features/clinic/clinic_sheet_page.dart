@@ -80,8 +80,7 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
     }
     lines
       ..add('')
-      ..add(spec.disclaimer(lang))
-      ..add('RoidNet · roidnet.com');
+      ..add(spec.disclaimer(lang));
     return lines;
   }
 
@@ -105,7 +104,8 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
       body: AnimatedBuilder(
         animation: Billing.isPro,
         builder: (context, _) {
-          if (!Billing.isPro.value) {
+          if (!Billing.isPro.value &&
+              !widget.state.isRewardUnlocked('doctor_report')) {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               children: [

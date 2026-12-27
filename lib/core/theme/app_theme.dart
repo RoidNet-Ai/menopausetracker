@@ -18,19 +18,33 @@ ThemeData buildTheme(AppSpec spec) {
   final text = base.textTheme
       .copyWith(
         headlineSmall: base.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w700,
+          fontSize: 26,
+          fontWeight: FontWeight.w900,
+          height: 1.3,
         ),
         titleLarge: base.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
+          fontSize: 23,
+          fontWeight: FontWeight.w900,
+          height: 1.3,
         ),
         titleMedium: base.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+          height: 1.35,
+        ),
+        bodyLarge: base.textTheme.bodyLarge?.copyWith(
+          fontSize: 18,
+          height: 1.5,
+        ),
+        bodyMedium: base.textTheme.bodyMedium?.copyWith(
+          fontSize: 16,
+          height: 1.5,
         ),
       )
       .apply(fontFamilyFallback: const ['Noto Sans Arabic', 'Noto Naskh Arabic']);
 
   return base.copyWith(
-    scaffoldBackgroundColor: const Color(0xFFF7F8FA),
+    scaffoldBackgroundColor: const Color(0xFFFFF8F2),
     textTheme: text,
     cardTheme: CardThemeData(
       elevation: 0,
@@ -43,14 +57,26 @@ ThemeData buildTheme(AppSpec spec) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size(64, 56),
         // Derived, not built: the button label keeps the same family and the
         // same Arabic fallback as the rest of the screen.
         textStyle: text.labelLarge?.copyWith(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
+          fontSize: 18,
+          fontWeight: FontWeight.w900,
         ),
       ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 64,
+      labelTextStyle: WidgetStateProperty.all(
+        text.labelMedium?.copyWith(fontSize: 13, fontWeight: FontWeight.w800),
+      ),
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: const Color(0xFFFFF8F2),
+      foregroundColor: scheme.onSurface,
+      elevation: 0,
+      titleTextStyle: text.titleLarge,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
