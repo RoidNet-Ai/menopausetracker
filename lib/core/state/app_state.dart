@@ -127,6 +127,76 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateEntry(int index, LogEntry entry) async {
+    if (index < 0 || index >= _entries.length) return;
+    _entries[index] = entry;
+    _entries.sort((a, b) => b.date.compareTo(a.date));
+    await _persistEntries();
+    notifyListeners();
+  }
+
+  /// Custom symptoms the person added herself (free, editable, deletable).
+  List<String> get customSymptoms {
+    final raw = _flags['custom_symptoms'] ?? '';
+    if (raw.isEmpty) return const [];
+    return raw.split('\n').where((e) => e.trim().isNotEmpty).toList();
+  }
+
+  Future<void> addCustomSymptom(String name) async {
+    final clean = name.trim();
+    if (clean.isEmpty || customSymptoms.contains(clean)) return;
+    await setFlag('custom_symptoms', [...customSymptoms, clean].join('\n'));
+  }
+
+  Future<void> removeCustomSymptom(String name) async {
+    await setFlag('custom_symptoms',
+        customSymptoms.where((e) => e != name).join('\n'));
+  }
+
+  /// Rewarded unlocks: topic id -> expiry ISO. One rewarded video opens
+  /// one locked topic/report for 7 days.
+  bool isRewardUnlocked(String id) {
+    final raw = _flags['reward_$id'];
+    if (raw == null) return false;
+    final expiry = DateTime.tryParse(raw);
+    return expiry != null && expiry.isAfter(clock.now());
+  }
+
+  Future<void> rewardUnlock(String id) async {
+    await setFlag('reward_$id',
+        clock.now().add(const Duration(days: 7)).toIso8601String());
+  }
+
+  bool get paywallShownAfterOnboarding =>
+      _flags['paywall_after_onboarding'] == '1';
+
+  Future<void> markPaywallShown() =>
+      setFlag('paywall_after_onboarding', '1');
+
+  String exportJson() => jsonEncode({
+        'app': 'menopausetracker',
+        'exportedAt': clock.now().toIso8601String(),
+        'entries': _entries.map((e) => e.toJson()).toList(),
+        'customSymptoms': customSymptoms,
+      });
+
+  String exportCsv() {
+    final keys = <String>{
+      for (final e in _entries) ...e.values.keys,
+    }.toList()
+      ..sort();
+    final rows = <String>[
+      ['date', ...keys, 'note'].join(','),
+      for (final e in _entries)
+        [
+          e.date.toIso8601String(),
+          for (final k in keys) '${e.values[k] ?? ''}'.replaceAll(',', ' '),
+          e.note.replaceAll(',', ' ').replaceAll('\n', ' '),
+        ].join(','),
+    ];
+    return rows.join('\n');
+  }
+
   Future<void> removeEntry(int index) async {
     if (index < 0 || index >= _entries.length) return;
     _entries.removeAt(index);

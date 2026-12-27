@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,16 +55,23 @@ class Billing {
   @visibleForTesting
   static void debugSetPro(bool value) => isPro.value = value;
 
-  /// The packages the paywall can show. Empty when billing is unconfigured or
-  /// the store has nothing yet; the paywall then says purchases are not
-  /// available rather than inventing a price.
-  static Future<List<Package>> packages() async {
+  /// The packages the paywall can show, from one offering. Empty when
+  /// billing is unconfigured or the store has nothing yet; the paywall
+  /// then says purchases are not available rather than inventing a price.
+  static Future<List<Package>> packages({bool discount = false}) async {
     if (debugPackages != null) return debugPackages!;
-    if (!configured) return const [];
+    if (!configured) {
+      await start();
+      if (!configured) return const [];
+    }
     try {
-      final offerings = await Purchases.getOfferings();
-      final offering = offerings.getOffering(IapConfig.defaultOfferingId) ??
-          offerings.current;
+      final offerings =
+          await Purchases.getOfferings().timeout(const Duration(seconds: 15));
+      final offeringId = discount
+          ? IapConfig.discountOfferingId
+          : IapConfig.defaultOfferingId;
+      final offering =
+          offerings.getOffering(offeringId) ?? offerings.current;
       final available = offering?.availablePackages ?? const <Package>[];
       Package? match(String id) {
         for (final p in available) {
@@ -76,15 +85,24 @@ class Billing {
         return null;
       }
 
-      return [
-        for (final id in IapConfig.productIds)
+      final ids =
+          discount ? IapConfig.discountProductIds : IapConfig.productIds;
+      final found = [
+        for (final id in ids)
           if (match(id) != null) match(id)!,
       ];
+      // Discount offering may carry the same products under an offer id;
+      // if nothing matched by id, show what the offering actually has
+      // rather than a dead empty sheet.
+      return found.isNotEmpty ? found : available;
     } catch (e) {
       lastError = '$e';
       return const [];
     }
   }
+
+  static Future<List<Package>> discountPackages() =>
+      packages(discount: true);
 
   static Future<bool> purchase(Package package) async {
     if (!configured) return false;

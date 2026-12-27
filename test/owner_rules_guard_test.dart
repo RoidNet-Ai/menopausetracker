@@ -95,14 +95,23 @@ void main() {
     expect(all.contains('أرغب في الاستفسار عن خدمات تطوير التطبيقات'),
         isTrue,
         reason: 'approved Arabic WhatsApp message missing');
-    expect(all.contains('inquire about custom app development'), isTrue,
-        reason: 'approved English WhatsApp message missing');
+    // Contact by market (2026-12-18): English UI leads with support
+    // email; WhatsApp is secondary support only, never selling
+    // development services to English/US users.
+    expect(all.contains('info@roidnet.com'), isTrue,
+        reason: 'English support email missing');
+    expect(all.contains('inquire about custom app development'), isFalse,
+        reason: 'English WhatsApp must not sell development services');
     expect(all.contains('ملاحظات تطبيق'), isFalse,
         reason: 'app-notes WhatsApp message is forbidden');
   });
 
   test('slim bottom bar (no fat height literal)', () {
-    final fat = RegExp(r'height:\s*(8\d|9\d|1\d\d)(\.0)?\b');
+    // Only the bar's own height counts: a hero image or carousel in
+    // the same file is not a fat bottom bar.
+    final fat = RegExp(
+        r'(NavigationBar|BottomNavigationBar)\([^)]*?height:\s*(8\d|9\d|1\d\d)',
+        dotAll: true);
     for (final f in files.where((f) => f.path.endsWith('.dart'))) {
       final src = read(f);
       final hasBar = src.contains('NavigationBar') ||

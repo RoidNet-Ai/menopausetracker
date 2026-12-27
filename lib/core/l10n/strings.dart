@@ -79,7 +79,7 @@ const Map<String, Map<String, String>> uiStrings = {
   'of_word': {'en': 'of', 'ar': 'من'},
   'pro_title': {'en': 'Pro', 'ar': 'برو'},
   'pro_body': {
-    'en': 'One payment, kept. No ads, and the appointment sheet.',
+    'en': 'Monthly, yearly or lifetime. No ads, full library, doctor report.',
     'ar': 'دفعة واحدة تبقى معك. بلا إعلانات، ومعها ورقة الموعد.'
   },
   'pro_no_ads': {'en': 'No ads anywhere in the app', 'ar': 'بلا إعلانات في التطبيق'},
@@ -119,11 +119,43 @@ const Map<String, Map<String, String>> uiStrings = {
     'ar': 'كل ما سجلته يبقى مجاناً ويبقى على هذا الهاتف. الورقة تأخذ هذا السجل وترتبه لموعد طبي: التواريخ والقيم والأدوية والأسئلة الجديرة بالطرح.'
   },
   'ads_note': {
-    'en': 'The free version shows one banner ad. It is non-personalised: no profile, no tracking, and nothing you log is sent with it.',
+    'en': 'The free version shows ads. They are non-personalised: no profile, no tracking, and nothing you log is sent with them. Pro removes all ads.',
     'ar': 'النسخة المجانية تعرض إعلاناً واحداً أسفل الشاشة. وهو غير مخصص: بلا ملف تعريفي وبلا تتبع، ولا يُرسل معه أي شيء تسجله.'
   },
   'deleted': {'en': 'Entry deleted.', 'ar': 'حُذف السجل.'},
   'undo': {'en': 'Undo', 'ar': 'تراجع'},
+  'next': {'en': 'Next', 'ar': 'التالي'},
+  'back': {'en': 'Back', 'ar': 'رجوع'},
+  'skip': {'en': 'Skip', 'ar': 'تخطي'},
+  'edit': {'en': 'Edit', 'ar': 'تعديل'},
+  'checkin': {'en': 'Today check-in', 'ar': 'تسجيل اليوم'},
+  'checkin_sub': {
+    'en': 'One question at a time. Big buttons. About one minute.',
+    'ar': 'سؤال واحد في كل صفحة. أزرار كبيرة. نحو دقيقة واحدة.'
+  },
+  'start_checkin': {'en': 'Start today check-in', 'ar': 'ابدئي تسجيل اليوم'},
+  'library': {'en': 'Library', 'ar': 'المكتبة'},
+  'insights': {'en': 'Insights', 'ar': 'الأنماط'},
+  'ad_label': {'en': 'Ad', 'ar': 'إعلان'},
+  'watch_unlock': {
+    'en': 'Watch a short ad to open this for 7 days',
+    'ar': 'شاهدي إعلاناً قصيراً لفتح هذا 7 أيام'
+  },
+  'reward_failed': {
+    'en': 'The ad did not finish. Nothing was opened.',
+    'ar': 'لم يكتمل الإعلان. لم يُفتح شيء.'
+  },
+  'rate_app': {'en': 'Rate the app', 'ar': 'قيّمي التطبيق'},
+  'export_data': {'en': 'Export my data', 'ar': 'تصدير بياناتي'},
+  'privacy_options': {'en': 'Ad privacy choices', 'ar': 'خيارات خصوصية الإعلانات'},
+  'support_email': {'en': 'Email support', 'ar': 'راسلي الدعم'},
+  'review_answers': {'en': 'Review your answers', 'ar': 'راجعي إجاباتك'},
+  'privacy_choices': {'en': 'Ad privacy choices', 'ar': 'خيارات خصوصية الإعلانات'},
+  'contact_whatsapp': {'en': 'WhatsApp support', 'ar': 'تواصلي واتساب'},
+  'contact_email': {'en': 'Email support', 'ar': 'راسلي الدعم بالبريد'},
+  'home': {'en': 'Home', 'ar': 'الرئيسية'},
+  'log': {'en': 'Log', 'ar': 'السجل'},
+  'save_entry': {'en': 'Save this day', 'ar': 'احفظي هذا اليوم'},
 };
 
 /// The voice of the app comes from the spec, not from a startup call, so a

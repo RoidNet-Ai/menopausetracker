@@ -4,9 +4,9 @@ Menopause and perimenopause symptom tracker with the NICE guidance explained, HR
 
 - Package: `com.roidnet.menopausetracker`
 - Name: Menopause & Perimenopause Log / سجل سن اليأس وانقطاع الطمث
-- Content: 79 guide entries in English and Arabic, 15 sections, 8 programme weeks, 5 log fields.
+- Content: rich library 16 categories, 96 topics (384 colored blocks), 40 doctor questions, 40 FAQs/myths, 12 checklists, 30 habit cards, plus the original guide (14 sections, 78 items), 8 programme weeks, 10 log fields. Arabic and English.
 - Languages: English and Arabic, full RTL, Latin digits.
-- Storage: on device only (shared_preferences). No account, no network calls, no analytics, no ads.
+- Storage: on device only (shared_preferences). No account, no analytics. Ads: all 5 formats, non-personalised, no ATT/tracking; Pro removes all. Products: pro_monthly 4.99, pro_yearly 29.99, pro_lifetime 59.99, discounts 19.99/44.99 USD tiers.
 
 ## Checks
 
@@ -37,4 +37,4 @@ clipboard copy carries both the numbers and the questions.
 
 ## Status
 
-Built, analysed and tested locally. Not uploaded to Google Play or the App Store, not signed with his keys, not published. Store copy is in `docs/store-copy.md`.
+Version 1.1.0+2: step-by-step wizard everywhere (onboarding, daily check-in one question per page, report setup, settings subflows), rich library, colored blocks, generated hero/doctor images. Muhammad test gate before any store submission. Store copy is in `docs/store-copy.md`, competitor study in `docs/competitor-study.md`.
