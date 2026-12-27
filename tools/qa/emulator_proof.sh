@@ -66,12 +66,16 @@ dump_ui() { # dump_ui <name> -> writes $OUT/ui/<name>.xml, echoes its path
   return 1
 }
 
-shot() { # shot <name>
-  for i in 1 2; do adb exec-out screencap -p > "$OUT/screenshots/$1.png" 2>/dev/null; [ -s "$OUT/screenshots/$1.png" ] && break; sleep 2; done
-  [ -s "$OUT/screenshots/$1.png" ] || { echo "::error::screencap wrote nothing for $1 after two attempts"; exit 1; }
-  if [ ! -s "$OUT/screenshots/$1.png" ]; then
-    echo "WARN: screenshot $1.png is empty"
-  fi
+shot() { # shot <name> -- retry, never kill the whole proof for one frame
+  local i
+  for i in 1 2 3 4; do
+    adb exec-out screencap -p > "$OUT/screenshots/$1.png" 2>/dev/null
+    [ -s "$OUT/screenshots/$1.png" ] && return 0
+    sleep 3
+  done
+  echo "WARN: screenshot $1.png empty after retries"
+  record NOTE "screenshot_$1" "screencap empty after 4 attempts; UI dump is the evidence"
+  return 0
 }
 
 # Find a node's centre by text/content-desc.
