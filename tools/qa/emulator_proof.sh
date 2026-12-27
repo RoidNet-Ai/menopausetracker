@@ -700,7 +700,10 @@ for tab in Home Log Library Insights Settings; do
   fi
 done
 
-# Check-in wizard: one question per page
+# Check-in wizard: one question per page. A fullscreen test ad may
+# be in focus over home; never tap through it (ad click).
+ensure_no_fullscreen_ad
+ensure_app_focus || true
 tap_text "Start today check-in" contains 06-checkin-start || true
 sleep 3
 shot 06-checkin-1
@@ -752,6 +755,7 @@ fi
 ensure_app_focus || true
 
 # Log tab: edit/delete clear text
+ensure_no_fullscreen_ad
 tap_text "Log" exact 09-log-tab || true
 sleep 3
 shot 09-log
@@ -770,6 +774,7 @@ native_seen=0
 if has_text "$(dump_ui 09-log-native)" "Ad" exact; then native_seen=1; fi
 
 # Library: categories, topic blocks, locked rewarded entry
+ensure_no_fullscreen_ad
 tap_text "Library" exact 10-library-tab || true
 sleep 3
 shot 10-library
@@ -815,6 +820,7 @@ fi
 adb shell input keyevent 4; sleep 2
 
 # Insights + report wizard
+ensure_no_fullscreen_ad
 tap_text "Insights" exact 13-insights-tab || true
 sleep 3
 shot 13-insights
@@ -839,6 +845,7 @@ else
 fi
 
 # Settings EN then Arabic
+ensure_no_fullscreen_ad
 tap_text "Settings" exact 15-settings-tab || true
 sleep 3
 shot 15-settings-en
