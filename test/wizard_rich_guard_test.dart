@@ -76,6 +76,7 @@ void main() {
     final android = Directory('android/app/src/main')
         .listSync(recursive: true)
         .whereType<File>()
+        .where((f) => f.path.endsWith('.kt') || f.path.endsWith('.xml'))
         .map((f) => f.readAsStringSync())
         .join('\n');
     expect(android.contains('MediaView'), isTrue);

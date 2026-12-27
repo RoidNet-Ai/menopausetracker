@@ -144,7 +144,7 @@ class _HomeTab extends StatelessWidget {
             FilledButton.icon(
               key: const Key('home_checkin'),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => CheckinWizardPage(state: state))),
+                  builder: (_) => CheckinWizard(state: state))),
               style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(64)),
               icon: const Icon(Icons.edit_note, size: 28),

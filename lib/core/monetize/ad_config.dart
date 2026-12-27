@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 /// committed and an empty/malformed id leaves that format off instead of
 /// shipping a build that looks wired and earns nothing.
 ///
-/// Proof builds may pass --dart-define=PROOF_TEST_ADS=true to use Google's
-/// public test units on the emulator. That define is never in a release
-/// build sent to a person or a store; without it the test publisher is
-/// refused everywhere.
+/// Proof builds may pass --dart-define=ADMOB_PROOF=true to use Google's
+/// public test units on the emulator. The gate also requires
+/// !kReleaseMode, so no release build can reach a test unit; without
+/// it the test publisher is refused everywhere.
 class AdConfig {
   AdConfig._();
 
@@ -18,7 +18,8 @@ class AdConfig {
   static const bool captureMode =
       bool.fromEnvironment('CAPTURE_MODE') && !kReleaseMode;
 
-  static const bool proofTestAds = bool.fromEnvironment('PROOF_TEST_ADS');
+  static const bool proofTestAds =
+      bool.fromEnvironment('ADMOB_PROOF') && !kReleaseMode;
 
   static const String testPublisher = 'ca-app-pub-3940256099942544';
 

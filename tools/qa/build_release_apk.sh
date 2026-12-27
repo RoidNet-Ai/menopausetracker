@@ -92,14 +92,20 @@ DEFINES=(
 if [ "${PROOF_TEST_ADS:-0}" = "1" ]; then
   export ALLOW_TEST_ADMOB=true
   unset ADMOB_APP_ID_ANDROID ORG_GRADLE_PROJECT_ADMOB_APP_ID_ANDROID || true
-  DEFINES+=(--dart-define=PROOF_TEST_ADS=true)
+  DEFINES+=(--dart-define=ADMOB_PROOF=true)
   echo "PROOF build: Google test ad units (not the shipped build)"
 fi
-flutter build apk --release \
+BUILD_MODE=release
+if [ "${PROOF_TEST_ADS:-0}" = "1" ]; then
+  # Fleet guard: test units are gated on ADMOB_PROOF and !kReleaseMode,
+  # so the proof APK is a profile build, clearly not the shipped build.
+  BUILD_MODE=profile
+fi
+flutter build apk --$BUILD_MODE \
   --target-platform "$TARGET_PLATFORMS" \
   "${DEFINES[@]}"
 
-BUILT_APK="build/app/outputs/flutter-apk/app-release.apk"
+BUILT_APK="build/app/outputs/flutter-apk/app-$BUILD_MODE.apk"
 if [ ! -s "$BUILT_APK" ]; then
   echo "::error::Expected APK not found: $BUILT_APK"
   exit 1
@@ -137,8 +143,12 @@ esac
 
 CERTS="$("${BUILD_TOOLS}apksigner" verify --print-certs "$OUTPUT_APK")"
 if echo "$CERTS" | grep -qi "Android Debug"; then
-  echo "::error::APK is DEBUG-signed. Refusing to hand it over as a release build."
-  exit 1
+  if [ "${PROOF_TEST_ADS:-0}" = "1" ]; then
+    echo "Proof APK is debug-signed (profile build); not the shipped build."
+  else
+    echo "::error::APK is DEBUG-signed. Refusing to hand it over as a release build."
+    exit 1
+  fi
 fi
 echo "Signer verified: release certificate (not Android Debug)."
 echo "$CERTS" | grep -E "certificate SHA-256 digest" | head -1 || true

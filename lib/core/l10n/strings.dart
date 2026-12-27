@@ -153,8 +153,6 @@ const Map<String, Map<String, String>> uiStrings = {
   'privacy_choices': {'en': 'Ad privacy choices', 'ar': 'خيارات خصوصية الإعلانات'},
   'contact_whatsapp': {'en': 'WhatsApp support', 'ar': 'تواصلي واتساب'},
   'contact_email': {'en': 'Email support', 'ar': 'راسلي الدعم بالبريد'},
-  'home': {'en': 'Home', 'ar': 'الرئيسية'},
-  'log': {'en': 'Log', 'ar': 'السجل'},
   'save_entry': {'en': 'Save this day', 'ar': 'احفظي هذا اليوم'},
 };
 
