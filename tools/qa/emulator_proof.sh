@@ -62,6 +62,13 @@ dump_ui() { # dump_ui <name> -> writes $OUT/ui/<name>.xml, echoes its path
     tries=$((tries + 1))
     sleep 2
   done
+  if ! adb shell echo alive >/dev/null 2>&1; then
+    echo "::error::emulator device gone during $name; aborting proof"
+    record FAIL emulator_alive "device offline at $name"
+    echo "SUMMARY pass=$PASS_COUNT note=$NOTE_COUNT fail=$FAIL_COUNT" | tee -a "$SUMMARY"
+    save_logcat device-gone || true
+    exit 1
+  fi
   echo "$OUT/ui/$name.xml"
   return 1
 }
