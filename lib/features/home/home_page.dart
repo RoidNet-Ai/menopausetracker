@@ -1,6 +1,8 @@
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/double_back_exit.dart';
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/monetize/ad_banner.dart';
@@ -33,6 +35,31 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _tab = 0;
+  final DoubleBackExit _doubleBack = DoubleBackExit();
+
+  /// Usual double-back exit: back from another tab returns home first;
+  /// on home the first press shows a notice and stays, a second press
+  /// within 2 seconds exits. Inner routes (wizard, topics, paywall
+  /// sheets) sit above this shell, so their back stays normal.
+  void _onBack() {
+    if (_tab != 0) {
+      _doubleBack.reset();
+      setState(() => _tab = 0);
+      return;
+    }
+    if (_doubleBack.registerPress(clock.now())) {
+      SystemNavigator.pop();
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(t('press_back_again_exit', widget.state.lang)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +72,12 @@ class _HomePageState extends State<HomePage> {
       InsightsPage(state: state),
       SettingsPage(state: state),
     ];
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: Scaffold(
       body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
@@ -54,7 +86,10 @@ class _HomePageState extends State<HomePage> {
           NavigationBar(
             height: 64,
             selectedIndex: _tab,
-            onDestinationSelected: (i) => setState(() => _tab = i),
+            onDestinationSelected: (i) {
+              _doubleBack.reset();
+              setState(() => _tab = i);
+            },
             destinations: [
               NavigationDestination(
                   icon: const Icon(Icons.home_outlined),
@@ -78,6 +113,7 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
         ],
+      ),
       ),
     );
   }

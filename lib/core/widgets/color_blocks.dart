@@ -189,7 +189,14 @@ class WizardScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ar = lang == 'ar';
-    return Scaffold(
+    // Android back inside a wizard steps back one page, exactly like
+    // the on-screen back arrow; it never traps or exits the app.
+    return PopScope(
+      canPop: onBack == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onBack?.call();
+      },
+      child: Scaffold(
       appBar: AppBar(
         leading: onBack == null
             ? null
@@ -263,6 +270,7 @@ class WizardScaffold extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

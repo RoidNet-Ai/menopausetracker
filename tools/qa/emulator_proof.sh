@@ -918,6 +918,58 @@ if has_text "$xml" "check-in" contains || has_text "$xml" "Home" contains; then
 else
   record NOTE relaunch "home markers not in dump after relaunch; see screenshot"
 fi
+# Double-back exit, as usual (Muhammad feedback 2026-12-28):
+# inner wizard back steps back, tab back returns home, first home back
+# shows the notice and stays, second back within 2s exits to launcher.
+ensure_app_focus || true
+open_bottom_tab 0 Home "الرئيسية" 20-home-tab "Start today check-in" || true
+if tap_text "Start today check-in" contains 20-checkin-open; then
+  sleep 1
+  tap_text "Next" exact 20-checkin-next || true
+  sleep 1
+  adb shell input keyevent 4; sleep 1
+  shot 20-inner-back
+  xml="$(dump_ui 20-inner-back)"
+  if has_text "$xml" "Step 1 of" contains; then
+    record PASS inner_back "wizard Android back stepped back to step 1"
+  else
+    record FAIL inner_back "wizard Android back did not return to step 1"
+  fi
+  adb shell input keyevent 4; sleep 1
+else
+  record FAIL inner_back "check-in did not open for inner-back proof"
+fi
+open_bottom_tab 2 Library "المكتبة" 21-library-tab "topics" || true
+adb shell input keyevent 4; sleep 1
+shot 21-tab-back-home
+xml="$(dump_ui 21-tab-back-home)"
+if has_text "$xml" "Start today check-in" contains; then
+  record PASS tab_back_home "back from Library tab returned home, no exit"
+else
+  record FAIL tab_back_home "back from Library tab did not return home"
+fi
+adb shell input keyevent 4; sleep 1
+shot 22-double-back-first
+xml="$(dump_ui 22-double-back-first)"
+if has_text "$xml" "Press back again to exit" contains && has_text "$xml" "Start today check-in" contains; then
+  record PASS double_back_first "first home back showed notice and stayed in app"
+else
+  record FAIL double_back_first "first home back notice/home not verified"
+fi
+sleep 3
+adb shell input keyevent 4
+sleep 1
+adb shell input keyevent 4
+sleep 2
+shot 23-double-back-exit
+focus="$(adb shell dumpsys window windows 2>/dev/null | grep -iE 'mCurrentFocus|mFocusedApp' | head -2)"
+echo "focus after double back: $focus"
+if echo "$focus" | grep -q "$PKG"; then
+  record FAIL double_back_exit "app still in focus after second back: $focus"
+else
+  record PASS double_back_exit "second back within 2s exited to launcher"
+fi
+
 save_logcat final
 if fatal_found; then
   record FAIL no_fatal "FATAL EXCEPTION for $PKG in logcat"

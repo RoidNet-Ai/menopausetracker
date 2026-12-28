@@ -24,7 +24,7 @@ const _genericKeys = {
   'library', 'insights', 'ad_label', 'watch_unlock', 'reward_failed',
   'rate_app', 'export_data', 'privacy_options', 'privacy_choices',
   'support_email', 'contact_whatsapp', 'contact_email',
-  'review_answers', 'save_entry',
+  'review_answers', 'save_entry', 'press_back_again_exit',
 };
 
 void main() {
