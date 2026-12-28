@@ -766,7 +766,7 @@ ensure_app_focus || true
 
 # Log tab: edit/delete clear text
 ensure_no_fullscreen_ad
-tap_text "Log" exact 09-log-tab || true
+open_bottom_tab 1 Log "السجل" 09-log-tab "check-in" "History" "Your log" || true
 sleep 3
 shot 09-log
 xml="$(dump_ui 09-log)"
@@ -785,7 +785,7 @@ if has_text "$(dump_ui 09-log-native)" "Ad" exact; then native_seen=1; fi
 
 # Library: categories, topic blocks, locked rewarded entry
 ensure_no_fullscreen_ad
-tap_text "Library" exact 10-library-tab || true
+open_bottom_tab 2 Library "المكتبة" 10-library-tab "topics" || true
 sleep 3
 shot 10-library
 xml="$(dump_ui 10-library)"
@@ -831,7 +831,7 @@ adb shell input keyevent 4; sleep 2
 
 # Insights + report wizard
 ensure_no_fullscreen_ad
-tap_text "Insights" exact 13-insights-tab || true
+open_bottom_tab 3 Insights "رؤى" 13-insights-tab "Prepare doctor report" || true
 sleep 3
 shot 13-insights
 xml="$(dump_ui 13-insights)"
@@ -850,13 +850,14 @@ if has_text "$xml" "Prepare doctor report" contains; then
   sleep 2
   shot 14-report-wizard-2
   adb shell input keyevent 4; sleep 2
+  adb shell input keyevent 4; sleep 2
 else
   record FAIL insights "insights report entry not found"
 fi
 
 # Settings EN then Arabic
 ensure_no_fullscreen_ad
-tap_text "Settings" exact 15-settings-tab || true
+open_bottom_tab 4 Settings "الإعدادات" 15-settings-tab "Email support" "App language" || true
 sleep 3
 shot 15-settings-en
 xml="$(dump_ui 15-settings-en)"
