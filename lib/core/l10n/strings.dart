@@ -154,6 +154,10 @@ const Map<String, Map<String, String>> uiStrings = {
   'contact_whatsapp': {'en': 'WhatsApp support', 'ar': 'تواصلي واتساب'},
   'contact_email': {'en': 'Email support', 'ar': 'راسلي الدعم بالبريد'},
   'save_entry': {'en': 'Save this day', 'ar': 'احفظي هذا اليوم'},
+  'press_back_again_exit': {
+    'en': 'Press back again to exit',
+    'ar': 'اضغطي رجوع مرة أخرى للخروج',
+  },
 };
 
 /// The voice of the app comes from the spec, not from a startup call, so a
