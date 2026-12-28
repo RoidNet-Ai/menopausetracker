@@ -15,6 +15,11 @@ on:
         required: false
         default: true
         type: boolean
+      proof_ui_release:
+        description: 'Release UI proof, ads unconfigured (manifest test app id only)'
+        required: false
+        default: false
+        type: boolean
       strict_ads:
         description: 'Documented ad no-fill counts as FAIL'
         required: false
@@ -42,6 +47,7 @@ jobs:
       ADMOB_APPOPEN_ANDROID: ${{ secrets.ADMOB_APPOPEN_ANDROID }}
       ADMOB_APP_OPEN_ANDROID: ${{ secrets.ADMOB_APP_OPEN_ANDROID }}
       PROOF_TEST_ADS: ${{ inputs.proof_test_ads && '1' || '0' }}
+      PROOF_UI_RELEASE: ${{ inputs.proof_ui_release && '1' || '0' }}
       STRICT_ADS: ${{ inputs.strict_ads && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
