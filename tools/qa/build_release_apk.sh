@@ -77,6 +77,10 @@ else
   echo "AdMob app id: from committed android/gradle.properties (secret unset)"
 fi
 
+if [ "${PROOF_TEST_ADS:-0}" != "1" ] && [ "${PROOF_UI_RELEASE:-0}" != "1" ] && [ -z "${ADMOB_APP_ID_ANDROID:-}" ]; then
+  echo "::error::ADMOB_APP_ID_ANDROID secret missing. Shipped APK would crash (empty MobileAds APPLICATION_ID). Create AdMob app/units and set secrets first."
+  exit 1
+fi
 flutter pub get
 # Same dart-defines the shared release workflow injects. PROOF_TEST_ADS=1
 # builds a clearly separate proof APK on Google test units; the shipped
@@ -89,7 +93,17 @@ DEFINES=(
   --dart-define=ADMOB_NATIVE_ANDROID="${ADMOB_NATIVE_ANDROID:-}"
   --dart-define=ADMOB_APPOPEN_ANDROID="${ADMOB_APPOPEN_ANDROID:-${ADMOB_APP_OPEN_ANDROID:-}}"
 )
-if [ "${PROOF_TEST_ADS:-0}" = "1" ]; then
+if [ "${PROOF_UI_RELEASE:-0}" = "1" ]; then
+  # Release UI proof: test APPLICATION_ID in manifest only (prevents
+  # MobileAdsInitProvider crash), no ad unit defines, ads unconfigured.
+  # Clearly not shipped; shipped build requires real AdMob id.
+  export ALLOW_TEST_ADMOB=true
+  unset ADMOB_APP_ID_ANDROID ORG_GRADLE_PROJECT_ADMOB_APP_ID_ANDROID || true
+  DEFINES=(
+    --dart-define=RC_ANDROID_KEY="${RC_ANDROID_KEY:-}"
+  )
+  echo "PROOF UI release build: ads unconfigured, manifest test app id only"
+elif [ "${PROOF_TEST_ADS:-0}" = "1" ]; then
   export ALLOW_TEST_ADMOB=true
   unset ADMOB_APP_ID_ANDROID ORG_GRADLE_PROJECT_ADMOB_APP_ID_ANDROID || true
   DEFINES+=(--dart-define=ADMOB_PROOF=true)
