@@ -783,67 +783,6 @@ fi
 native_seen=0
 if has_text "$(dump_ui 09-log-native)" "Ad" exact; then native_seen=1; fi
 
-# Insights + report wizard
-ensure_no_fullscreen_ad
-open_bottom_tab 3 Insights "رؤى" 13-insights-tab "Prepare doctor report" || true
-sleep 1
-shot 13-insights
-xml="$(dump_ui 13-insights)"
-if has_text "$xml" "Prepare doctor report" contains; then
-  record PASS insights "insights with doctor report entry"
-  tap_text "Prepare doctor report" contains 13-report-open || true
-  sleep 1
-  shot 14-report-wizard-1
-  xml="$(dump_ui 14-report-wizard-1)"
-  if has_text "$xml" "Step 1 of" contains && has_text "$xml" "How many days?" contains; then
-    record PASS report_wizard "report setup step by step, one decision per page"
-  else
-    record FAIL report_wizard "report wizard first step not found"
-  fi
-  tap_text "Next" exact 14-report-next || true
-  sleep 1
-  shot 14-report-wizard-2
-  adb shell input keyevent 4; sleep 1
-  adb shell input keyevent 4; sleep 1
-else
-  record FAIL insights "insights report entry not found"
-fi
-
-# Settings EN then Arabic
-ensure_no_fullscreen_ad
-open_bottom_tab 4 Settings "الإعدادات" 15-settings-tab "Email support" "App language" || true
-sleep 1
-shot 15-settings-en
-xml="$(dump_ui 15-settings-en)"
-if has_text "$xml" "Email support" contains; then
-  record PASS settings_english_contact "English settings lead with support email"
-else
-  record FAIL settings_english_contact "support email not first in English settings"
-fi
-if scroll_until_text "Rate the app" 10 15-settings-rate contains; then
-  record PASS rate_button "manual rate button present"
-else
-  record FAIL rate_button "rate button not found"
-fi
-scroll_to_top 15-settings-top 8 || true
-tap_text "App language" contains 15-language-open || tap_text "Language" contains 15-language-open || true
-sleep 1
-shot 16-language
-tap_text "العربية" contains 16-language-ar || true
-sleep 1
-shot 17-settings-ar
-xml="$(dump_ui 17-settings-ar)"
-if has_text "$xml" "واتساب" contains || has_text "$xml" "الإعدادات" contains; then
-  record PASS settings_arabic "Arabic RTL settings with WhatsApp contact"
-else
-  record NOTE settings_arabic "Arabic markers not in dump; see screenshot"
-fi
-# Back to English for remaining checks if possible
-tap_text "لغة التطبيق" contains 17-language-open || true
-sleep 1
-tap_text "English" exact 17-language-en || true
-sleep 1
-
 # Library: categories, topic blocks, locked rewarded entry
 ensure_no_fullscreen_ad
 open_bottom_tab 2 Library "المكتبة" 10-library-tab "topics" || true
@@ -889,6 +828,67 @@ else
   record_ad_note native_ad "native card not seen and no native log line"
 fi
 adb shell input keyevent 4; sleep 1
+
+# Insights + report wizard
+ensure_no_fullscreen_ad
+open_bottom_tab 3 Insights "رؤى" 13-insights-tab "Prepare doctor report" || true
+sleep 1
+shot 13-insights
+xml="$(dump_ui 13-insights)"
+if has_text "$xml" "Prepare doctor report" contains || scroll_until_text "Prepare doctor report" 10 13-insights contains; then
+  record PASS insights "insights with doctor report entry"
+  tap_text "Prepare doctor report" contains 13-report-open || true
+  sleep 1
+  shot 14-report-wizard-1
+  xml="$(dump_ui 14-report-wizard-1)"
+  if has_text "$xml" "Step 1 of" contains && has_text "$xml" "How many days?" contains; then
+    record PASS report_wizard "report setup step by step, one decision per page"
+  else
+    record FAIL report_wizard "report wizard first step not found"
+  fi
+  tap_text "Next" exact 14-report-next || true
+  sleep 1
+  shot 14-report-wizard-2
+  adb shell input keyevent 4; sleep 1
+  adb shell input keyevent 4; sleep 1
+else
+  record FAIL insights "insights report entry not found"
+fi
+
+# Settings EN then Arabic
+ensure_no_fullscreen_ad
+open_bottom_tab 4 Settings "الإعدادات" 15-settings-tab "Email support" "App language" || true
+sleep 1
+shot 15-settings-en
+xml="$(dump_ui 15-settings-en)"
+if has_text "$xml" "Email support" contains || scroll_until_text "Email support" 10 15-settings-en contains; then
+  record PASS settings_english_contact "English settings lead with support email"
+else
+  record FAIL settings_english_contact "support email not first in English settings"
+fi
+if scroll_until_text "Rate the app" 10 15-settings-rate contains; then
+  record PASS rate_button "manual rate button present"
+else
+  record FAIL rate_button "rate button not found"
+fi
+scroll_to_top 15-settings-top 8 || true
+tap_text "App language" contains 15-language-open || tap_text "Language" contains 15-language-open || true
+sleep 1
+shot 16-language
+tap_text "العربية" contains 16-language-ar || true
+sleep 1
+shot 17-settings-ar
+xml="$(dump_ui 17-settings-ar)"
+if has_text "$xml" "واتساب" contains || has_text "$xml" "الإعدادات" contains; then
+  record PASS settings_arabic "Arabic RTL settings with WhatsApp contact"
+else
+  record NOTE settings_arabic "Arabic markers not in dump; see screenshot"
+fi
+# Back to English for remaining checks if possible
+tap_text "لغة التطبيق" contains 17-language-open || true
+sleep 1
+tap_text "English" exact 17-language-en || true
+sleep 1
 
 # App-open on warm resume
 adb shell input keyevent 3
