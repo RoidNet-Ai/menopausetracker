@@ -109,6 +109,12 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             // Release key comes from CI secrets only; falls back to debug signing for test builds.
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
