@@ -526,7 +526,10 @@ dismiss_fullscreen_ad() {
 # Never tap a bottom tab (or anything) through a fullscreen ad: that would
 # be an ad click. Dismiss first if one is in focus.
 ensure_no_fullscreen_ad() {
-  if ad_in_focus || has_text "$(dump_ui ad-check)" "Test Ad" contains; then
+  # Only a fullscreen ad activity counts: banner/native test ads also
+  # carry "Test Ad" text on the home screen and must not trigger a
+  # dismiss/back loop that exits the app.
+  if ad_in_focus; then
     echo "Fullscreen ad in focus; dismissing before continuing."
     dismiss_fullscreen_ad
     sleep 2
