@@ -60,7 +60,7 @@ dump_ui() { # dump_ui <name> -> writes $OUT/ui/<name>.xml, echoes its path
       return 0
     fi
     tries=$((tries + 1))
-    sleep 2
+    sleep 1
   done
   if ! adb shell echo alive >/dev/null 2>&1; then
     echo "::error::emulator device gone during $name; aborting proof"
@@ -78,7 +78,7 @@ shot() { # shot <name> -- retry, never kill the whole proof for one frame
   for i in 1 2 3 4; do
     adb exec-out screencap -p > "$OUT/screenshots/$1.png" 2>/dev/null
     [ -s "$OUT/screenshots/$1.png" ] && return 0
-    sleep 3
+    sleep 1
   done
   echo "WARN: screenshot $1.png empty after retries"
   record NOTE "screenshot_$1" "screencap empty after 4 attempts; UI dump is the evidence"
@@ -158,7 +158,7 @@ wait_text() { # wait_text <pattern> <seconds> <dump-name> [exact|contains]
   while [ "$waited" -lt "$seconds" ]; do
     xml="$(dump_ui "$name")"
     if has_text "$xml" "$pattern" "$mode"; then return 0; fi
-    sleep 2; waited=$((waited + 2))
+    sleep 1; waited=$((waited + 2))
   done
   return 1
 }
@@ -170,7 +170,7 @@ tap_text() { # tap_text <pattern> [exact|contains] [dump-name]
   centre="$(node_center "$xml" "$pattern" "$mode" "${size#*x}")" || return 1
   # shellcheck disable=SC2086
   adb shell input tap $centre
-  sleep 2
+  sleep 1
   return 0
 }
 
@@ -300,7 +300,7 @@ wait_any_text() { # wait_any_text <seconds> <dump-name> <pattern>... (contains)
     for pattern in "$@"; do
       if has_text "$xml" "$pattern" contains; then return 0; fi
     done
-    sleep 2; waited=$((waited + 2))
+    sleep 1; waited=$((waited + 2))
   done
   return 1
 }
@@ -387,7 +387,7 @@ tap_bottom_tab() { # tap_bottom_tab <index> <en-label> <ar-label> <dump-name> [c
   LAST_TAB_TAP="$en tab via $method at $x,$y"
   echo "tap_bottom_tab: $LAST_TAB_TAP"
   adb shell input tap "$x" "$y"
-  sleep 3
+  sleep 1
   return 0
 }
 
@@ -464,7 +464,7 @@ wait_pid_focus() { # wait_pid_focus <seconds>; sets PID_EVIDENCE/FOCUS_EVIDENCE
     if [ -n "$pid" ]; then PID_EVIDENCE="pid=$pid"; fi
     if app_in_focus; then FOCUS_EVIDENCE="app in focus"; fi
     if [ -n "$PID_EVIDENCE" ] && [ -n "$FOCUS_EVIDENCE" ]; then return 0; fi
-    sleep 2; waited=$((waited + 2))
+    sleep 1; waited=$((waited + 2))
   done
   if [ -z "$PID_EVIDENCE" ]; then PID_EVIDENCE="pid unreadable after retries"; fi
   if [ -z "$FOCUS_EVIDENCE" ]; then
@@ -519,7 +519,7 @@ dismiss_fullscreen_ad() {
     else
       return 0
     fi
-    sleep 3
+    sleep 1
   done
 }
 
@@ -532,7 +532,7 @@ ensure_no_fullscreen_ad() {
   if ad_in_focus; then
     echo "Fullscreen ad in focus; dismissing before continuing."
     dismiss_fullscreen_ad
-    sleep 2
+    sleep 1
   fi
 }
 
@@ -550,7 +550,7 @@ ensure_app_focus() {
     fi
     echo "App UI not verified (ad click-through?); back + relaunch MainActivity ($i)"
     adb shell input keyevent 4 >/dev/null 2>&1 || true
-    sleep 2
+    sleep 1
     adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
     sleep 5
     ensure_no_fullscreen_ad
@@ -565,7 +565,7 @@ maybe_dismiss_consent() {
     shot consent-form
     echo "UMP consent form shown; tapping Consent for the proof run."
     tap_text "Consent" exact consent-check || tap_text "Do not consent" contains consent-check || true
-    sleep 3
+    sleep 1
     record NOTE ump_consent "consent form appeared and was answered (screenshots/consent-form.png)"
     return 0
   fi
@@ -599,13 +599,13 @@ grep -E 'versionName|versionCode|firstInstallTime' "$OUT/logs/dumpsys-package.tx
 
 # Launcher icon
 adb shell input keyevent 3
-sleep 3
+sleep 1
 shot 01-launcher
 xml="$(dump_ui 01-launcher)"
 if ! has_text "$xml" "Menopause Log" contains; then
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
   adb shell input swipe $((w / 2)) $((h - 20)) $((w / 2)) $((h / 3)) 400
-  sleep 2
+  sleep 1
   i=0
   while [ "$i" -lt 8 ]; do
     xml="$(dump_ui 01b-launcher-drawer)"
@@ -638,7 +638,7 @@ step=1
 for title in "Welcome" "How are your periods now?" "What bothers you most?" "Your data stays with you" "Important note"; do
   tap_text "Next" exact "02-onboarding-next" || tap_text "Next" contains "02-onboarding-next" || true
   step=$((step + 1))
-  sleep 2
+  sleep 1
   shot "02-onboarding-$step"
   if wait_text "$title" 15 "02-onboarding-$step" contains; then
     record PASS "onboarding_step$step" "$title"
@@ -671,13 +671,13 @@ if has_text "$xml" "Restore" contains || has_text "$xml" "Not now" contains; the
     record NOTE paywall_prices "no price text in UI dump (store unreachable on emulator or products not yet live); see screenshot"
   fi
   tap_text "Not now" contains 03-paywall-close || adb shell input keyevent 4
-  sleep 3
+  sleep 1
   shot 04-discount-paywall
   xml="$(dump_ui 04-discount-paywall)"
   if has_text "$xml" "Restore" contains || has_text "$xml" "Not now" contains; then
     record PASS discount_after_close "closing first paywall immediately shows discount offer"
     tap_text "Not now" contains 04-discount-close || adb shell input keyevent 4
-    sleep 3
+    sleep 1
   else
     record FAIL discount_after_close "discount offer not shown after closing paywall"
   fi
@@ -715,7 +715,7 @@ done
 ensure_no_fullscreen_ad
 ensure_app_focus || true
 tap_text "Start today check-in" contains 06-checkin-start || true
-sleep 3
+sleep 1
 shot 06-checkin-1
 xml="$(dump_ui 06-checkin-1)"
 if has_text "$xml" "Step 1 of" contains; then
@@ -725,7 +725,7 @@ else
 fi
 for n in 2 3 4; do
   tap_text "Next" exact "06-checkin-next" || true
-  sleep 2
+  sleep 1
   shot "06-checkin-$n"
 done
 xml="$(dump_ui 06-checkin-4)"
@@ -767,7 +767,7 @@ ensure_app_focus || true
 # Log tab: edit/delete clear text
 ensure_no_fullscreen_ad
 open_bottom_tab 1 Log "السجل" 09-log-tab "check-in" "History" "Your log" || true
-sleep 3
+sleep 1
 shot 09-log
 xml="$(dump_ui 09-log)"
 if has_text "$xml" "Edit" exact && has_text "$xml" "Delete" exact; then
@@ -783,10 +783,71 @@ fi
 native_seen=0
 if has_text "$(dump_ui 09-log-native)" "Ad" exact; then native_seen=1; fi
 
+# Insights + report wizard
+ensure_no_fullscreen_ad
+open_bottom_tab 3 Insights "رؤى" 13-insights-tab "Prepare doctor report" || true
+sleep 1
+shot 13-insights
+xml="$(dump_ui 13-insights)"
+if has_text "$xml" "Prepare doctor report" contains; then
+  record PASS insights "insights with doctor report entry"
+  tap_text "Prepare doctor report" contains 13-report-open || true
+  sleep 1
+  shot 14-report-wizard-1
+  xml="$(dump_ui 14-report-wizard-1)"
+  if has_text "$xml" "Step 1 of" contains && has_text "$xml" "How many days?" contains; then
+    record PASS report_wizard "report setup step by step, one decision per page"
+  else
+    record FAIL report_wizard "report wizard first step not found"
+  fi
+  tap_text "Next" exact 14-report-next || true
+  sleep 1
+  shot 14-report-wizard-2
+  adb shell input keyevent 4; sleep 1
+  adb shell input keyevent 4; sleep 1
+else
+  record FAIL insights "insights report entry not found"
+fi
+
+# Settings EN then Arabic
+ensure_no_fullscreen_ad
+open_bottom_tab 4 Settings "الإعدادات" 15-settings-tab "Email support" "App language" || true
+sleep 1
+shot 15-settings-en
+xml="$(dump_ui 15-settings-en)"
+if has_text "$xml" "Email support" contains; then
+  record PASS settings_english_contact "English settings lead with support email"
+else
+  record FAIL settings_english_contact "support email not first in English settings"
+fi
+if scroll_until_text "Rate the app" 10 15-settings-rate contains; then
+  record PASS rate_button "manual rate button present"
+else
+  record FAIL rate_button "rate button not found"
+fi
+scroll_to_top 15-settings-top 8 || true
+tap_text "App language" contains 15-language-open || tap_text "Language" contains 15-language-open || true
+sleep 1
+shot 16-language
+tap_text "العربية" contains 16-language-ar || true
+sleep 1
+shot 17-settings-ar
+xml="$(dump_ui 17-settings-ar)"
+if has_text "$xml" "واتساب" contains || has_text "$xml" "الإعدادات" contains; then
+  record PASS settings_arabic "Arabic RTL settings with WhatsApp contact"
+else
+  record NOTE settings_arabic "Arabic markers not in dump; see screenshot"
+fi
+# Back to English for remaining checks if possible
+tap_text "لغة التطبيق" contains 17-language-open || true
+sleep 1
+tap_text "English" exact 17-language-en || true
+sleep 1
+
 # Library: categories, topic blocks, locked rewarded entry
 ensure_no_fullscreen_ad
 open_bottom_tab 2 Library "المكتبة" 10-library-tab "topics" || true
-sleep 3
+sleep 1
 shot 10-library
 xml="$(dump_ui 10-library)"
 if has_text "$xml" "topics" contains; then
@@ -796,13 +857,13 @@ else
 fi
 if has_text "$xml" "Ad" exact; then native_seen=1; fi
 tap_text "Hot flashes" contains 10-library-category || true
-sleep 3
+sleep 1
 shot 11-library-category
 xml="$(dump_ui 11-library-category)"
 if has_text "$xml" "Read" exact; then
   record PASS library_free_topic "free topic open with Read"
   tap_text "Read" exact 11-topic-open || true
-  sleep 3
+  sleep 1
   shot 12-topic-blocks
   xml="$(dump_ui 12-topic-blocks)"
   if has_text "$xml" "What it is" contains || has_text "$xml" "Track this" contains; then
@@ -810,7 +871,7 @@ if has_text "$xml" "Read" exact; then
   else
     record NOTE topic_color_blocks "block titles not in dump; see screenshot"
   fi
-  adb shell input keyevent 4; sleep 2
+  adb shell input keyevent 4; sleep 1
 else
   record FAIL library_free_topic "no free Read topic in first category"
 fi
@@ -827,72 +888,11 @@ elif ads_log | grep -qiE 'native.*(loaded|failed)|no.?fill'; then
 else
   record_ad_note native_ad "native card not seen and no native log line"
 fi
-adb shell input keyevent 4; sleep 2
-
-# Insights + report wizard
-ensure_no_fullscreen_ad
-open_bottom_tab 3 Insights "رؤى" 13-insights-tab "Prepare doctor report" || true
-sleep 3
-shot 13-insights
-xml="$(dump_ui 13-insights)"
-if has_text "$xml" "Prepare doctor report" contains; then
-  record PASS insights "insights with doctor report entry"
-  tap_text "Prepare doctor report" contains 13-report-open || true
-  sleep 3
-  shot 14-report-wizard-1
-  xml="$(dump_ui 14-report-wizard-1)"
-  if has_text "$xml" "Step 1 of" contains && has_text "$xml" "How many days?" contains; then
-    record PASS report_wizard "report setup step by step, one decision per page"
-  else
-    record FAIL report_wizard "report wizard first step not found"
-  fi
-  tap_text "Next" exact 14-report-next || true
-  sleep 2
-  shot 14-report-wizard-2
-  adb shell input keyevent 4; sleep 2
-  adb shell input keyevent 4; sleep 2
-else
-  record FAIL insights "insights report entry not found"
-fi
-
-# Settings EN then Arabic
-ensure_no_fullscreen_ad
-open_bottom_tab 4 Settings "الإعدادات" 15-settings-tab "Email support" "App language" || true
-sleep 3
-shot 15-settings-en
-xml="$(dump_ui 15-settings-en)"
-if has_text "$xml" "Email support" contains; then
-  record PASS settings_english_contact "English settings lead with support email"
-else
-  record FAIL settings_english_contact "support email not first in English settings"
-fi
-if scroll_until_text "Rate the app" 10 15-settings-rate contains; then
-  record PASS rate_button "manual rate button present"
-else
-  record FAIL rate_button "rate button not found"
-fi
-scroll_to_top 15-settings-top 8 || true
-tap_text "App language" contains 15-language-open || tap_text "Language" contains 15-language-open || true
-sleep 2
-shot 16-language
-tap_text "العربية" contains 16-language-ar || true
-sleep 3
-shot 17-settings-ar
-xml="$(dump_ui 17-settings-ar)"
-if has_text "$xml" "واتساب" contains || has_text "$xml" "الإعدادات" contains; then
-  record PASS settings_arabic "Arabic RTL settings with WhatsApp contact"
-else
-  record NOTE settings_arabic "Arabic markers not in dump; see screenshot"
-fi
-# Back to English for remaining checks if possible
-tap_text "لغة التطبيق" contains 17-language-open || true
-sleep 2
-tap_text "English" exact 17-language-en || true
-sleep 2
+adb shell input keyevent 4; sleep 1
 
 # App-open on warm resume
 adb shell input keyevent 3
-sleep 20
+sleep 10
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 6
 shot 18-appopen-resume
@@ -908,7 +908,7 @@ ensure_app_focus || true
 
 # Relaunch persistence + no fatal
 adb shell am force-stop "$PKG"
-sleep 2
+sleep 1
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 6
 shot 19-relaunch
