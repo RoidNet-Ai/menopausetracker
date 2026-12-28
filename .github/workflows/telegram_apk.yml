@@ -13,6 +13,11 @@ on:
         description: 'Version name (e.g. 1.1.0)'
         required: true
         default: '1.1.0'
+      test_build_ads_off:
+        description: 'Test build only: ads unconfigured pending AdMob creation (not store build)'
+        required: false
+        default: false
+        type: boolean
       version_code:
         description: 'Version code (e.g. 2)'
         required: true
@@ -42,6 +47,7 @@ jobs:
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      PROOF_UI_RELEASE: ${{ inputs.test_build_ads_off && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -67,7 +73,7 @@ jobs:
           python3 -m pip install --quiet telethon
           python3 .github/scripts/send_to_telegram.py \
             dist/menopausetracker-${{ inputs.version_name }}+${{ inputs.version_code }}-arm64-release.apk \
-            "🚀 menopausetracker v${{ inputs.version_name }}+${{ inputs.version_code }} — step-by-step wizard, rich Arabic+English library, colored blocks. For Muhammad test; not submitted to stores."
+            "🚀 menopausetracker v${{ inputs.version_name }}+${{ inputs.version_code }} — step-by-step wizard, rich Arabic+English library, colored blocks. For Muhammad test; not submitted to stores. ${{ inputs.test_build_ads_off && 'TEST BUILD: ads OFF pending AdMob app creation; prices not live yet.' || '' }}"
       - name: Upload APK artifact
         if: always()
         uses: actions/upload-artifact@v4
