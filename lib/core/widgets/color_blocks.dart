@@ -14,6 +14,7 @@ class ColorBlock extends StatelessWidget {
     required this.color,
     required this.icon,
     this.margin = const EdgeInsets.only(bottom: 12),
+    this.stacked = false,
   });
 
   final String title;
@@ -21,6 +22,10 @@ class ColorBlock extends StatelessWidget {
   final Color color;
   final IconData icon;
   final EdgeInsets margin;
+
+  /// True in a narrow card (half the screen): icon on top, text full
+  /// width. False: icon beside the text in a full-width block.
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
@@ -40,12 +45,11 @@ class ColorBlock extends StatelessWidget {
       ),
       // In a narrow card (half the screen) the icon circle beside the
       // text stole so much width that Arabic wrapped one word per line.
-      // Narrow blocks stack: small icon on top, title and body full
-      // width. Wide blocks keep the icon beside the text.
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth < 300) {
-            return Column(
+      // Stacked blocks put a small icon on top and give the title and
+      // body the full card width. (No LayoutBuilder here: it cannot
+      // answer intrinsic height, which equal-height card rows need.)
+      child: stacked
+          ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CircleAvatar(
@@ -58,31 +62,28 @@ class ColorBlock extends StatelessWidget {
                 const SizedBox(height: 6),
                 bodyText,
               ],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: color,
-                child: Icon(icon, color: Colors.white, size: 26),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    titleText,
-                    const SizedBox(height: 6),
-                    bodyText,
-                  ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: color,
+                  child: Icon(icon, color: Colors.white, size: 26),
                 ),
-              ),
-            ],
-          );
-        },
-      ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      titleText,
+                      const SizedBox(height: 6),
+                      bodyText,
+                    ],
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
