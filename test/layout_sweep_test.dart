@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:menopausetracker/core/state/app_state.dart';
 import 'package:menopausetracker/core/theme/app_theme.dart';
+import 'package:menopausetracker/core/widgets/color_blocks.dart';
 import 'package:menopausetracker/data/app_spec.dart';
 import 'package:menopausetracker/features/about/about_page.dart';
 import 'package:menopausetracker/features/clinic/clinic_sheet_page.dart';
@@ -155,5 +156,39 @@ void main() {
       print('ARABIC $failure');
     }
     expect(failures, isEmpty, reason: failures.join('\n'));
+  });
+
+  // Muhammad 2026-12-29: half-width home cards squeezed Arabic into a
+  // word-per-line column because the icon circle sat beside the text.
+  // A narrow ColorBlock must give the title/body the full card width.
+  testWidgets('narrow color block text is full width, not squeezed',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: SizedBox(
+              width: 170,
+              child: ColorBlock(
+                margin: EdgeInsets.zero,
+                title: 'يوم واحد مسجل',
+                body: 'بياناتك على جهازك فقط.',
+                color: Color(0xFF0E7C7B),
+                icon: Icons.lock_outline,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    final titleSize = tester.getSize(find.text('يوم واحد مسجل'));
+    final bodySize = tester.getSize(find.text('بياناتك على جهازك فقط.'));
+    // Card inner width is 170 - 36 padding = 134. Squeezed layout gave
+    // the text about 72; full width must be well above that.
+    expect(titleSize.width, greaterThan(100));
+    expect(bodySize.width, greaterThan(100));
   });
 }
