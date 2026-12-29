@@ -80,7 +80,7 @@ const Map<String, Map<String, String>> uiStrings = {
   'pro_title': {'en': 'Pro', 'ar': 'برو'},
   'pro_body': {
     'en': 'Monthly, yearly or lifetime. No ads, full library, doctor report.',
-    'ar': 'دفعة واحدة تبقى معك. بلا إعلانات، ومعها ورقة الموعد.'
+    'ar': 'شهري أو سنوي أو مدى الحياة. بلا إعلانات، مكتبة كاملة، تقرير للطبيب.'
   },
   'pro_no_ads': {'en': 'No ads anywhere in the app', 'ar': 'بلا إعلانات في التطبيق'},
   'pro_sheet': {
