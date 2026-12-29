@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/arabic_counts.dart';
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/monetize/billing.dart';
@@ -166,8 +167,10 @@ class _SymptomChart extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               ar
-                  ? '${lat(present.length)} يوماً مسجلاً في آخر 28 يوماً'
-                  : '${lat(present.length)} days logged in the last 28 days',
+                  ? '${arabicLoggedDays(present.length)} في آخر 28 يوماً'
+                  : (present.length == 1
+                      ? '1 day logged in the last 28 days'
+                      : '${lat(present.length)} days logged in the last 28 days'),
               style: const TextStyle(fontSize: 15),
             ),
           ],

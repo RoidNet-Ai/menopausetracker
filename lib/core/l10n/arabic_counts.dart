@@ -27,3 +27,20 @@ String arabicDayCount(int days) {
 /// The same count for a phrase that already carries its own preposition, such
 /// as "سُجّل في" or "مذكور في".
 String arabicInDays(int days) => arabicDayCount(days);
+
+/// "يوم واحد مسجل" / "يومان مسجلان" / "ثلاثة أيام مسجلة" /
+/// "11 يوماً مسجلاً" — never "1 يوماً مسجلاً".
+String arabicLoggedDays(int days) {
+  if (days <= 0) return 'لا أيام مسجلة بعد';
+  if (days == 1) return 'يوم واحد مسجل';
+  if (days == 2) return 'يومان مسجلان';
+  if (days <= 10) return '${arabicDayCount(days)} مسجلة';
+  return '${lat(days)} يوماً مسجلاً';
+}
+
+/// "سلسلة يوم واحد" / "سلسلة يومين" / "سلسلة ثلاثة أيام" /
+/// "سلسلة 11 يوماً" — never "1 أيام متتالية".
+String arabicStreakDays(int days) {
+  if (days <= 0) return 'ابدئي سلسلتك اليوم';
+  return 'سلسلة ${arabicDayCount(days)}';
+}
