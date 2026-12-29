@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/layout.dart';
 
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
@@ -17,7 +18,8 @@ class ProgramPage extends StatelessWidget {
     final total = spec.stepCount;
     return Scaffold(
       appBar: AppBar(title: Text(t('programme', lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
-      body: ListView(
+      body: FillListView(
+          fillHeight: false,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
           Card(

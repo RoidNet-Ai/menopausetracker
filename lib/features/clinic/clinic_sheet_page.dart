@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/layout.dart';
 
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
@@ -106,7 +107,8 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
         builder: (context, _) {
           if (!Billing.isPro.value &&
               !widget.state.isRewardUnlocked('doctor_report')) {
-            return ListView(
+            return FillListView(
+          fillHeight: false,
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               children: [
                 Card(
@@ -139,7 +141,8 @@ class _ClinicSheetPageState extends State<ClinicSheetPage> {
             return const Center(child: CircularProgressIndicator());
           }
           final lines = _lines(lang);
-          return ListView(
+          return FillListView(
+          fillHeight: false,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
               Card(

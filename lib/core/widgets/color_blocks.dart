@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../layout.dart';
 import '../l10n/digits.dart';
 
 /// One idea per colored block. Long text is never a wall: titled,
@@ -264,7 +265,9 @@ class WizardScaffold extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: ListView(
+            child: FillListView(
+              fillHeight: false,
+              maxWidth: kTextMaxWidth,
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               children: [
                 Text(title,

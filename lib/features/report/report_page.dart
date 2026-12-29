@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/layout.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/digits.dart';
@@ -34,7 +35,8 @@ class ReportPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(spec.reportTitle(lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
-      body: ListView(
+      body: FillListView(
+          fillHeight: false,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
           Text(

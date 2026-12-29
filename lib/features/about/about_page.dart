@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/layout.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_config.dart';
@@ -24,7 +25,8 @@ class AboutPage extends StatelessWidget {
       appBar: AppBar(
           title: Text(t('about', lang),
               style: const TextStyle(fontWeight: FontWeight.w900))),
-      body: ListView(
+      body: FillListView(
+          fillHeight: false,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
           TopicArt(
