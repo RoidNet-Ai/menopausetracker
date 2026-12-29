@@ -7,6 +7,7 @@
 # androidx.work. R8 full mode strips Room WorkDatabase_Impl (reflective),
 # release dies on open. Keep them (fleet lesson securityplusprep).
 -keep class androidx.work.** { *; }
+-keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keepclasseswithmembernames class * { @androidx.room.* <methods>; }
 -dontwarn androidx.work.**
