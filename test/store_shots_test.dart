@@ -208,6 +208,10 @@ void main() {
       }
 
       Future<void> shot(String name) async {
+        // Asset images decode on the real clock; without this the home hero
+        // is a blank band on the first surface and only appears later.
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 350)));
         await tester.pump(const Duration(milliseconds: 400));
         drain();
         final boundary =
