@@ -172,6 +172,7 @@ void main() {
               width: 170,
               child: ColorBlock(
                 margin: EdgeInsets.zero,
+                stacked: true,
                 title: 'يوم واحد مسجل',
                 body: 'بياناتك على جهازك فقط.',
                 color: Color(0xFF0E7C7B),
