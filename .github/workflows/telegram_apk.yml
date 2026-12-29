@@ -73,7 +73,7 @@ jobs:
           python3 -m pip install --quiet telethon
           python3 .github/scripts/send_to_telegram.py \
             dist/menopausetracker-${{ inputs.version_name }}+${{ inputs.version_code }}-arm64-release.apk \
-            "🚀 menopausetracker v${{ inputs.version_name }}+${{ inputs.version_code }} — Home cards fixed (full-width text, correct Arabic counts). Step-by-step wizard, rich Arabic+English library, colored blocks. For Muhammad test; not submitted to stores. ${{ inputs.test_build_ads_off && 'TEST BUILD: ads OFF pending AdMob app creation; prices not live yet.' || '' }}"
+            "🚀 menopausetracker v${{ inputs.version_name }}+${{ inputs.version_code }} — AdMob + store records created, real ads wired, products matched. Step-by-step wizard, rich Arabic+English library, colored blocks. Icon still old, new icon pending Omar. For Muhammad test; not submitted to stores. ${{ inputs.test_build_ads_off && 'TEST BUILD: ads OFF.' || '' }}"
       - name: Upload APK artifact
         if: always()
         uses: actions/upload-artifact@v4
