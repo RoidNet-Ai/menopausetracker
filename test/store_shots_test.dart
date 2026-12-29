@@ -30,7 +30,9 @@ import 'package:menopausetracker/features/about/about_page.dart';
 import 'package:menopausetracker/features/clinic/clinic_sheet_page.dart';
 import 'package:menopausetracker/features/guide/guide_page.dart';
 import 'package:menopausetracker/features/home/home_page.dart';
+import 'package:menopausetracker/features/log/checkin_wizard.dart';
 import 'package:menopausetracker/features/log/log_page.dart';
+import 'package:menopausetracker/features/settings/settings_page.dart';
 import 'package:menopausetracker/features/program/program_page.dart';
 import 'package:menopausetracker/features/report/report_page.dart';
 import 'package:menopausetracker/features/trends/trends_page.dart';
@@ -206,6 +208,23 @@ void main() {
 
       Future<void> shot(String name) async {
         await tester.pump(const Duration(milliseconds: 400));
+        // An asset image decodes on a real Future, and the test's fake-async
+        // zone never lets that Future finish: the hero was captured as an empty
+        // box, and the frame then certified a screen the app does not draw.
+        // Precache inside runAsync so every Image on the page is decoded before
+        // the frame is taken.
+        await tester.runAsync(() async {
+          for (final element in find.byType(Image).evaluate()) {
+            final image = element.widget as Image;
+            try {
+              await precacheImage(image.image, element);
+            } catch (_) {
+              // A missing asset is the page's errorBuilder to draw, not a
+              // reason to abort the capture.
+            }
+          }
+        });
+        await tester.pump(const Duration(milliseconds: 100));
         drain();
         final boundary =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -249,46 +268,23 @@ void main() {
       await pumpPage(HomePage(state: state));
       await shot('home');
 
-      // The form opens blank, and a blank form is a half-empty screen. Values
-      // are seeded through each slider's own onChanged, never by tapping a
-      // position: a slider mirrors in RTL, so a tap at 60% of its width is one
-      // number in English and a different one in Arabic, and the frame then
-      // shows a record nobody entered. The seeded value is asserted back off
-      // the widget, so a mirrored or reordered field fails the run instead of
-      // reaching a screenshot.
-      Future<void> fillForm(int flushes, int sleep, int mood, int joints) async {
-        await tester.enterText(find.byType(TextFormField).first, '$flushes');
-        await tester.pump();
-        final sliders = find.byType(Slider);
-        final targets = <int>[sleep, mood, joints];
-        for (var i = 0; i < targets.length && i < sliders.evaluate().length; i++) {
-          tester.widget<Slider>(sliders.at(i)).onChanged!(targets[i].toDouble());
-          await tester.pump();
-        }
-        for (var i = 0; i < targets.length && i < sliders.evaluate().length; i++) {
-          expect(tester.widget<Slider>(sliders.at(i)).value, targets[i].toDouble(),
-              reason: 'slider $i holds the value it was seeded with');
-        }
-        await tester.enterText(find.byType(TextField).at(1),
-            arabic ? 'قهوة بعد الرابعة.' : 'Coffee after four.');
-        await tester.enterText(find.byType(TextField).last,
-            arabic ? 'ليلة سيئة بعدها.' : 'A bad night after it.');
-        await tester.pump(const Duration(milliseconds: 300));
-        drain();
+      // The daily check-in, step 1 of 11: the hot-flush count, its stepper and
+      // its chips. The wizard is advanced by its own Next button, never by a
+      // tap position, so the review page below is the page the app builds and
+      // not a guess at where the button sat in one language.
+      await pumpPage(CheckinWizard(state: state));
+      await shot('checkin');
+      for (var i = 0; i < spec.logFields.length; i++) {
+        await tester.tap(find.byKey(const Key('wizard_next')));
+        await tester.pump(const Duration(milliseconds: 250));
       }
+      drain();
+      await shot('review');
 
+      // The log page is history: the inline form it used to carry became the
+      // step-by-step check-in, so the capture is the page the app draws now.
       await pumpPage(LogPage(state: state));
-      await fillForm(7, 5, 6, 4);
       await shot('log');
-
-      // One record with a different number in every field, so a reviewer can
-      // read the pairing off the screen: flushes 1, sleep 2, mood 3, joints 4.
-      await pumpPage(LogPage(state: state));
-      await fillForm(1, 2, 3, 4);
-      await shot('formcheck');
-      // The form opens empty for a new entry; the fortnight behind it is the
-      // part that shows the app doing its job, so a second frame carries the
-      // history rather than a row of zeroes.
       await tester.drag(find.byType(ListView).first, const Offset(0, -520));
       await tester.pump(const Duration(milliseconds: 500));
       drain();
@@ -329,15 +325,6 @@ void main() {
       // it open under the form and close on the paper past the last entry. That
       // needs the list to end inside the card, and the card is a different
       // height in each store.
-      // Scrolled a third of a card up, so the list under the form sits where a
-      // Play-height crop can open under the form and close on the paper past the
-      // last entry.
-      await pumpPage(LogPage(state: state));
-      await tester.drag(find.byType(ListView).first, const Offset(0, -171));
-      await tester.pump(const Duration(milliseconds: 500));
-      drain();
-      await shot('log_s');
-
 
       await pumpPage(ProgramPage(state: state));
       await shot('program');
@@ -354,6 +341,10 @@ void main() {
 
       await pumpPage(AboutPage(state: state));
       await shot('about');
+
+      // Settings: every row, down to the export and the privacy choice.
+      await pumpPage(SettingsPage(state: state));
+      await shot('settings');
 
       // The home screen's lower half: the progress card, the program button and
       // the quick actions under it.
