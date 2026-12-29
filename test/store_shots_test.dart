@@ -273,7 +273,7 @@ void main() {
       // the old one-page form, and the harness must drive what ships.
       final seeded = LogEntry(
         date: clock.now(),
-        values: const {
+        values: {
           'flushes': 8,
           'sleep': 5,
           'mood': 6,
@@ -283,9 +283,9 @@ void main() {
           'brain_fog': 3,
           'energy': 6,
           'period': 'none',
-          'note': 'Coffee after four.',
+          'note': arabic ? 'قهوة بعد الرابعة.' : 'Coffee after four.',
         },
-        note: 'A bad night after it.',
+        note: arabic ? 'ليلة سيئة بعدها.' : 'A bad night after it.',
       );
       await pumpPage(CheckinWizard(state: state, initial: seeded));
       await shot('wizard');
