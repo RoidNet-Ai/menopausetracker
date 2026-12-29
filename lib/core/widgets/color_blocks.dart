@@ -13,46 +13,75 @@ class ColorBlock extends StatelessWidget {
     required this.body,
     required this.color,
     required this.icon,
+    this.margin = const EdgeInsets.only(bottom: 12),
   });
 
   final String title;
   final String body;
   final Color color;
   final IconData icon;
+  final EdgeInsets margin;
 
   @override
   Widget build(BuildContext context) {
+    final titleText = Text(title,
+        maxLines: 2,
+        style: const TextStyle(
+            fontSize: 19, fontWeight: FontWeight.w900, height: 1.3));
+    final bodyText =
+        Text(body, style: const TextStyle(fontSize: 17, height: 1.55));
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: margin,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: color,
-            child: Icon(icon, color: Colors.white, size: 26),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
+      // In a narrow card (half the screen) the icon circle beside the
+      // text stole so much width that Arabic wrapped one word per line.
+      // Narrow blocks stack: small icon on top, title and body full
+      // width. Wide blocks keep the icon beside the text.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 300) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 19, fontWeight: FontWeight.w900, height: 1.25)),
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: color,
+                  child: Icon(icon, color: Colors.white, size: 22),
+                ),
+                const SizedBox(height: 12),
+                titleText,
                 const SizedBox(height: 6),
-                Text(body,
-                    style: const TextStyle(fontSize: 17, height: 1.55)),
+                bodyText,
               ],
-            ),
-          ),
-        ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: color,
+                child: Icon(icon, color: Colors.white, size: 26),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    titleText,
+                    const SizedBox(height: 6),
+                    bodyText,
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
