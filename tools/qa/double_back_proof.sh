@@ -54,6 +54,28 @@ tap_text "Not now" 04-discount-close || adb shell input keyevent 4
 sleep 2
 if wait_text "Start today check-in" 05-home; then record PASS home "home after paywall/discount close"; else record FAIL home "home not reached"; fi
 shot 05-home
+adb shell input swipe 500 1600 500 900 350; sleep 2; shot 05b-home-en-cards
+adb shell input swipe 500 900 500 1600 350; sleep 1
+# Affected screens EN: library, insights, settings
+size="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"; w="${size%x*}"; h="${size#*x}"
+adb shell input tap $((w*5/10)) $((h-80)); sleep 2; shot 05c-library-en
+adb shell input tap $((w*7/10)) $((h-80)); sleep 2; shot 05d-insights-en
+adb shell input tap $((w*9/10)) $((h-80)); sleep 2; shot 05e-settings-en
+# Switch to Arabic, capture home cards + library/insights/settings AR.
+# In RTL the tab order mirrors: home at right, settings at left.
+tap_text "Language" 05f-language || true; sleep 1
+tap_text "العربية" 05f-arabic || true; sleep 2; shot 05g-settings-ar
+adb shell input tap $((w*9/10)) $((h-80)); sleep 2; shot 05h-home-ar
+adb shell input swipe 500 1600 500 900 350; sleep 2; shot 05i-home-ar-cards
+xml="$(dump_ui 05i-home-ar-cards)"
+if has "$xml" "سلسلتك" || has "$xml" "مسجلة"; then record PASS arabic_home_cards "Arabic home stat cards rendered"; else record FAIL arabic_home_cards "Arabic home cards not found"; fi
+adb shell input swipe 500 900 500 1600 350; sleep 1
+adb shell input tap $((w*5/10)) $((h-80)); sleep 2; shot 05j-library-ar
+adb shell input tap $((w*3/10)) $((h-80)); sleep 2; shot 05k-insights-ar
+adb shell input tap $((w*1/10)) $((h-80)); sleep 2
+tap_text "اللغة" 05l-language || true; sleep 1
+tap_text "English" 05l-english || true; sleep 2
+adb shell input tap $((w*1/10)) $((h-80)); sleep 2; shot 05m-home-en-again
 # Inner wizard back steps back
 tap_text "Start today check-in" 06-checkin || true; sleep 1
 tap_text "Next" 06-checkin-next || true; sleep 1
