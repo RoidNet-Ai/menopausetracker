@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/layout.dart';
 
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
@@ -30,7 +31,8 @@ class _GuidePageState extends State<GuidePage> {
         .toList();
     return Scaffold(
       appBar: AppBar(title: Text(t('guide', lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
-      body: ListView(
+      body: FillListView(
+          fillHeight: false,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           TextField(
@@ -76,7 +78,8 @@ class SectionPage extends StatelessWidget {
     final lang = state.lang;
     return Scaffold(
       appBar: AppBar(title: Text(section.title(lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
-      body: ListView(
+      body: FillListView(
+          fillHeight: false,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
           if (section.subtitle(lang).isNotEmpty)

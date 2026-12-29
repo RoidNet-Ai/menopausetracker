@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/layout.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/digits.dart';
@@ -85,7 +86,9 @@ class _FoodsPageState extends State<FoodsPage> {
 
     return Scaffold(
       appBar: AppBar(title: Text(spec.foodTitle(lang), maxLines: 2, overflow: TextOverflow.ellipsis)),
-      body: Column(
+      body: MaxWidth(
+        maxWidth: kReadableMaxWidth,
+        child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -288,6 +291,7 @@ class _FoodsPageState extends State<FoodsPage> {
                   ),
           ),
         ],
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/double_back_exit.dart';
+import '../../core/layout.dart';
 import '../../core/l10n/arabic_counts.dart';
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
@@ -142,21 +143,23 @@ class _HomeTab extends StatelessWidget {
       ),
       body: AnimatedBuilder(
         animation: Listenable.merge([state, Billing.isPro]),
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: [
+        builder: (context, _) {
+          // Tablet: two panes side by side instead of one stretched
+          // column ending halfway down the screen. Phone: the same
+          // children in the same order in one ListView (TwoPane).
+          final left = <Widget>[
             ClipRRect(
               borderRadius: BorderRadius.circular(26),
               child: Stack(
                 children: [
                   Image.asset('assets/images/hero.webp',
-                      height: 230,
+                      height: isTwoPaneWidth(context) ? 320 : 230,
                       width: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const TopicArt(
+                      errorBuilder: (_, _, _) => TopicArt(
                           color: Color(0xFFD96C47),
                           icon: Icons.wb_sunny_outlined,
-                          height: 230)),
+                          height: isTwoPaneWidth(context) ? 320 : 230)),
                   PositionedDirectional(
                     start: 18,
                     bottom: 16,
@@ -270,58 +273,34 @@ class _HomeTab extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(height: 16),
+          ];
+          final right = <Widget>[
             Text(ar ? 'من المكتبة' : 'From the library',
                 style:
                     const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
-            SizedBox(
-              height: 150,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: richCategories.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (context, i) {
-                  final c = richCategories[i];
-                  final color = Color(c.colorValue);
-                  return SizedBox(
-                    width: 170,
-                    child: Card(
-                      color: color.withValues(alpha: 0.14),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                                builder: (_) =>
-                                    CategoryPage(state: state, category: c))),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(iconFor(c.iconName), color: color, size: 36),
-                              const Spacer(),
-                              Text(ar ? c.titleAr : c.titleEn,
-                                  style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w900),
-                                  maxLines: 2),
-                              Text(
-                                  ar
-                                      ? '${lat(c.freeTopicCount)} مفتوحة'
-                                      : '${lat(c.freeTopicCount)} open',
-                                  style: TextStyle(
-                                      color: color,
-                                      fontWeight: FontWeight.w800)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+            if (isTwoPaneWidth(context))
+              CardGrid(
+                minItemWidth: 170,
+                gap: 12,
+                children: [
+                  for (final c in richCategories)
+                    SizedBox(
+                        height: 150, child: _categoryCard(context, c, ar)),
+                ],
+              )
+            else
+              SizedBox(
+                height: 150,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: richCategories.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, i) => SizedBox(
+                      width: 170,
+                      child: _categoryCard(context, richCategories[i], ar)),
+                ),
               ),
-            ),
             const SizedBox(height: 8),
             NativeAdCard(lang: lang),
             ColorBlock(
@@ -347,7 +326,46 @@ class _HomeTab extends StatelessWidget {
                   style: const TextStyle(
                       fontSize: 18, fontWeight: FontWeight.w900)),
             ),
-          ],
+          ];
+          return TwoPane(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            left: left,
+            right: right,
+            fillHeight: false,
+            phoneChildren: [...left, const SizedBox(height: 16), ...right],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _categoryCard(BuildContext context, RichCategory c, bool ar) {
+    final color = Color(c.colorValue);
+    return Card(
+      color: color.withValues(alpha: 0.14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => CategoryPage(state: state, category: c))),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(iconFor(c.iconName), color: color, size: 36),
+              const Spacer(),
+              Text(ar ? c.titleAr : c.titleEn,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w900),
+                  maxLines: 2),
+              Text(
+                  ar
+                      ? '${lat(c.freeTopicCount)} مفتوحة'
+                      : '${lat(c.freeTopicCount)} open',
+                  style:
+                      TextStyle(color: color, fontWeight: FontWeight.w800)),
+            ],
+          ),
         ),
       ),
     );

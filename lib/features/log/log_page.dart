@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/layout.dart';
 
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
@@ -28,7 +29,8 @@ class LogPage extends StatelessWidget {
         animation: state,
         builder: (context, _) {
           final entries = state.entries;
-          return ListView(
+          return FillListView(
+          fillHeight: false,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
               TopicArt(

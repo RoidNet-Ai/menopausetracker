@@ -884,6 +884,18 @@ if has_text "$xml" "واتساب" contains || has_text "$xml" "الإعدادا�
 else
   record NOTE settings_arabic "Arabic markers not in dump; see screenshot"
 fi
+# Arabic home (tablet proof reads this frame for the two-pane layout)
+tap_bottom_tab 0 Home "الرئيسية" 17b-home-ar-tab || true
+sleep 1
+shot 17b-home-ar
+xml="$(dump_ui 17b-home-ar)"
+if has_text "$xml" "من المكتبة" contains; then
+  record PASS home_arabic "Arabic home with library section"
+else
+  record NOTE home_arabic "Arabic home markers not in dump; see screenshot"
+fi
+tap_bottom_tab 4 Settings "الإعدادات" 17c-settings-ar-tab || true
+sleep 1
 # Back to English for remaining checks if possible
 tap_text "لغة التطبيق" contains 17-language-open || true
 sleep 1

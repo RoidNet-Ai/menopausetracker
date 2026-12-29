@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/layout.dart';
 
 import '../../core/l10n/arabic_counts.dart';
 import '../../core/l10n/digits.dart';
@@ -41,7 +42,8 @@ class TrendsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(ar ? spec.trendTitleAr : spec.trendTitleEn, maxLines: 2, overflow: TextOverflow.ellipsis)),
-      body: ListView(
+      body: FillListView(
+          fillHeight: false,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
           Text(

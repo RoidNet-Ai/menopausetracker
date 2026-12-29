@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/layout.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_config.dart';
@@ -32,7 +33,9 @@ class SettingsPage extends StatelessWidget {
         animation: Listenable.merge([state, Billing.isPro]),
         builder: (context, _) {
           final pro = Billing.isPro.value;
-          return ListView(
+          return FillListView(
+            fillHeight: false,
+            maxWidth: kTextMaxWidth,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
               _tile(

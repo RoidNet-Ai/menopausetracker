@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/app_spec.dart';
 import '../config/app_config.dart';
+import '../layout.dart';
 import '../l10n/strings.dart';
 import 'billing.dart';
 
@@ -129,7 +130,9 @@ class _PaywallSheetState extends State<PaywallSheet> {
             : 'Deeper trends and the detailed doctor report'
       ),
     ];
-    return Container(
+    return MaxWidth(
+      maxWidth: kTextMaxWidth,
+      child: Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
@@ -307,6 +310,7 @@ class _PaywallSheetState extends State<PaywallSheet> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
