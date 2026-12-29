@@ -205,6 +205,7 @@ class _HomeTab extends StatelessWidget {
                   Expanded(
                     child: ColorBlock(
                       margin: EdgeInsets.zero,
+                      stacked: true,
                       title: ar
                           ? arabicStreakDays(streak)
                           : (streak == 1
@@ -221,6 +222,7 @@ class _HomeTab extends StatelessWidget {
                   Expanded(
                     child: ColorBlock(
                       margin: EdgeInsets.zero,
+                      stacked: true,
                       title: ar
                           ? arabicLoggedDays(state.entries.length)
                           : (state.entries.length == 1
