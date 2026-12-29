@@ -31,6 +31,9 @@ import 'package:menopausetracker/features/clinic/clinic_sheet_page.dart';
 import 'package:menopausetracker/features/guide/guide_page.dart';
 import 'package:menopausetracker/features/home/home_page.dart';
 import 'package:menopausetracker/features/log/log_page.dart';
+import 'package:menopausetracker/features/log/checkin_wizard.dart';
+import 'package:menopausetracker/features/library/library_page.dart';
+import 'package:menopausetracker/features/settings/settings_page.dart';
 import 'package:menopausetracker/features/program/program_page.dart';
 import 'package:menopausetracker/features/report/report_page.dart';
 import 'package:menopausetracker/features/trends/trends_page.dart';
@@ -246,68 +249,60 @@ void main() {
         drain();
       }
 
-      await pumpPage(HomePage(state: state));
-      await shot('home');
-
-      // The form opens blank, and a blank form is a half-empty screen. Values
-      // are seeded through each slider's own onChanged, never by tapping a
-      // position: a slider mirrors in RTL, so a tap at 60% of its width is one
-      // number in English and a different one in Arabic, and the frame then
-      // shows a record nobody entered. The seeded value is asserted back off
-      // the widget, so a mirrored or reordered field fails the run instead of
-      // reaching a screenshot.
-      Future<void> fillForm(int flushes, int sleep, int mood, int joints) async {
-        await tester.enterText(find.byType(TextFormField).first, '$flushes');
-        await tester.pump();
-        final sliders = find.byType(Slider);
-        final targets = <int>[sleep, mood, joints];
-        for (var i = 0; i < targets.length && i < sliders.evaluate().length; i++) {
-          tester.widget<Slider>(sliders.at(i)).onChanged!(targets[i].toDouble());
-          await tester.pump();
+      Future<void> scrollShot(String name, double dy) async {
+        final scrollable = find.byType(Scrollable);
+        if (scrollable.evaluate().isNotEmpty) {
+          await tester.drag(scrollable.first, Offset(0, dy));
+          await tester.pump(const Duration(milliseconds: 600));
+          drain();
         }
-        for (var i = 0; i < targets.length && i < sliders.evaluate().length; i++) {
-          expect(tester.widget<Slider>(sliders.at(i)).value, targets[i].toDouble(),
-              reason: 'slider $i holds the value it was seeded with');
-        }
-        await tester.enterText(find.byType(TextField).at(1),
-            arabic ? 'قهوة بعد الرابعة.' : 'Coffee after four.');
-        await tester.enterText(find.byType(TextField).last,
-            arabic ? 'ليلة سيئة بعدها.' : 'A bad night after it.');
-        await tester.pump(const Duration(milliseconds: 300));
-        drain();
+        await shot(name);
       }
 
-      await pumpPage(LogPage(state: state));
-      await fillForm(7, 5, 6, 4);
-      await shot('log');
+      await pumpPage(HomePage(state: state));
+      await shot('home');
+      await scrollShot('home_b', -620);
 
-      // One record with a different number in every field, so a reviewer can
-      // read the pairing off the screen: flushes 1, sleep 2, mood 3, joints 4.
+      // The step-by-step check-in, seeded with a real day's answers through
+      // the wizard's own initial entry, then walked to the review page with
+      // its own Next button. No form fields are hunted: the wizard replaced
+      // the old one-page form, and the harness must drive what ships.
+      final seeded = LogEntry(
+        date: clock.now(),
+        values: const {
+          'flushes': 8,
+          'sleep': 5,
+          'mood': 6,
+          'joints': 4,
+          'night_sweats': 5,
+          'anxiety': 4,
+          'brain_fog': 3,
+          'energy': 6,
+          'period': 'none',
+          'note': 'Coffee after four.',
+        },
+        note: 'A bad night after it.',
+      );
+      await pumpPage(CheckinWizard(state: state, initial: seeded));
+      await shot('wizard');
+      for (var i = 0; i < spec.logFields.length; i++) {
+        await tester.tap(find.text(arabic ? 'التالي' : 'Next').last);
+        await tester.pump(const Duration(milliseconds: 400));
+        drain();
+      }
+      await shot('review');
+      await scrollShot('review_b', -700);
+
       await pumpPage(LogPage(state: state));
-      await fillForm(1, 2, 3, 4);
-      await shot('formcheck');
-      // The form opens empty for a new entry; the fortnight behind it is the
-      // part that shows the app doing its job, so a second frame carries the
-      // history rather than a row of zeroes.
-      await tester.drag(find.byType(ListView).first, const Offset(0, -520));
-      await tester.pump(const Duration(milliseconds: 500));
-      drain();
-      await shot('log_b');
+      await shot('log');
+      await scrollShot('log_b', -900);
 
       await pumpPage(TrendsPage(state: state));
       await shot('trends');
+      await scrollShot('trends_b', -800);
 
       await pumpPage(ReportPage(state: state));
       await shot('report');
-      // At 844 dp the four metric cards and the questions list that follows
-      // them have no blank band between them wide enough for a cut, so a crop of
-      // this page can only end inside the list. On a taller surface the whole
-      // page lays out in one image and the paper under the disclaimer is there
-      // to cut in, which is what the frame needs at App Store height.
-      // The taller canvas is a phone need: at 844 dp this page has no band wide
-      // enough to cut in. A tablet surface keeps its own canvas instead - 1032 x 1376
-      // is the iPad card's shape, and a 1100 dp height at 1032 wide is not, so the
-      // capture would be a phone-shaped image in a tablet slot.
       tester.view.physicalSize = layout.suffix == '_tablet'
           ? Size(layout.width * layout.ratio, layout.height * layout.ratio)
           : const Size(390 * 3, 1100 * 3);
@@ -318,50 +313,28 @@ void main() {
 
       await pumpPage(GuidePage(state: state));
       await shot('guide');
+      await scrollShot('guide_b', -800);
 
-      // The first section opened, so the frame shows the guidance itself rather
-      // than a list of section titles.
       await pumpPage(SectionPage(section: spec.sections.first, state: state));
       await shot('section');
 
-      // The log screen is the one page whose cards sit 24 rows apart, which
-      // leaves no cut with 13 clear rows on both sides of it, so the frames for
-      // it open under the form and close on the paper past the last entry. That
-      // needs the list to end inside the card, and the card is a different
-      // height in each store.
-      // Scrolled a third of a card up, so the list under the form sits where a
-      // Play-height crop can open under the form and close on the paper past the
-      // last entry.
-      await pumpPage(LogPage(state: state));
-      await tester.drag(find.byType(ListView).first, const Offset(0, -171));
-      await tester.pump(const Duration(milliseconds: 500));
-      drain();
-      await shot('log_s');
-
+      await pumpPage(LibraryPage(state: state));
+      await shot('library');
+      await scrollShot('library_b', -800);
 
       await pumpPage(ProgramPage(state: state));
       await shot('program');
-
-      // No foods capture. The app ships no food list - spec.foods is empty, so
-      // the page draws "0 foods: six FODMAP groups and the low-FODMAP list" over
-      // "Nothing found. Try another word.", and home guards the entry off when
-      // the list is empty. A frame of it would advertise an empty feature, and
-      // pumping a page a person cannot open is not a capture of the app. The
-      // screen returns to the set when the list has content in it.
+      await scrollShot('program_b', -800);
 
       await pumpPage(ClinicSheetPage(state: state));
       await shot('clinic');
 
       await pumpPage(AboutPage(state: state));
       await shot('about');
+      await scrollShot('about_b', -800);
 
-      // The home screen's lower half: the progress card, the program button and
-      // the quick actions under it.
-      await pumpPage(HomePage(state: state));
-      await tester.drag(find.byType(ListView).first, const Offset(0, -620));
-      await tester.pump(const Duration(milliseconds: 500));
-      drain();
-      await shot('home_b');
+      await pumpPage(SettingsPage(state: state));
+      await shot('settings');
     });
   }
 }
