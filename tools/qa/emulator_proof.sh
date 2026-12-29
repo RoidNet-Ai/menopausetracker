@@ -625,6 +625,19 @@ else
   adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 fi
 sleep 5
+# Tablet-size runs trigger the launcher taskbar hint, which sits over
+# the app and makes uiautomator dump the launcher instead of the app.
+for i in 1 2 3; do
+  xml="$(dump_ui taskbar-hint-check)"
+  if has_text "$xml" "Slow-swipe up to show the Taskbar" contains; then
+    echo "Dismissing launcher taskbar hint (attempt $i)"
+    size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
+    adb shell input tap $((w / 2)) $((h / 4))
+    sleep 2
+  else
+    break
+  fi
+done
 maybe_dismiss_consent || true
 
 # Onboarding wizard: 6 steps, one per page
