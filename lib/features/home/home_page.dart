@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/double_back_exit.dart';
+import '../../core/l10n/arabic_counts.dart';
 import '../../core/l10n/digits.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/monetize/ad_banner.dart';
@@ -197,33 +198,45 @@ class _HomeTab extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: ColorBlock(
-                    title: ar ? '${lat(streak)} أيام متتالية' : '${lat(streak)} day streak',
-                    body: ar
-                        ? 'التسجيل القصير كل يوم يصنع الصورة.'
-                        : 'A short log each day builds the picture.',
-                    color: const Color(0xFFD96C47),
-                    icon: Icons.local_fire_department_outlined,
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: ColorBlock(
+                      margin: EdgeInsets.zero,
+                      title: ar
+                          ? arabicStreakDays(streak)
+                          : (streak == 1
+                              ? '1 day streak'
+                              : '${lat(streak)} day streak'),
+                      body: ar
+                          ? 'تسجيل قصير كل يوم يصنع الصورة.'
+                          : 'A short log each day builds the picture.',
+                      color: const Color(0xFFD96C47),
+                      icon: Icons.local_fire_department_outlined,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ColorBlock(
-                    title: ar
-                        ? '${lat(state.entries.length)} يوماً مسجلاً'
-                        : '${lat(state.entries.length)} days logged',
-                    body: ar
-                        ? 'بياناتك على جهازك فقط.'
-                        : 'Your data stays on your phone.',
-                    color: const Color(0xFF0E7C7B),
-                    icon: Icons.lock_outline,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ColorBlock(
+                      margin: EdgeInsets.zero,
+                      title: ar
+                          ? arabicLoggedDays(state.entries.length)
+                          : (state.entries.length == 1
+                              ? '1 day logged'
+                              : '${lat(state.entries.length)} days logged'),
+                      body: ar
+                          ? 'بياناتك على جهازك فقط.'
+                          : 'Your data stays on your phone.',
+                      color: const Color(0xFF0E7C7B),
+                      icon: Icons.lock_outline,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            const SizedBox(height: 12),
             if (!Billing.isPro.value)
               Card(
                 color: const Color(0xFF8A4B7A),
